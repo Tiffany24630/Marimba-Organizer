@@ -17,6 +17,7 @@ import PersonPanel,{DRAG_PERSON_MIME} from '../components/PersonPanel';
 import {useConfirm} from '../hooks/useConfirm';
 import MarimbaPanel from '../components/MarimbaPanel';
 import ImportPanel from '../components/ImportPanel';
+import AssignmentFormsPanel from '../components/AssignmentFormsPanel';
 import type {Song,Template} from '../types';
 
 type SongRow={
@@ -40,7 +41,7 @@ type CompRow={
  updated_at?:string;
 };
 
-export default function Project({id,onBack}:{id:number;onBack:()=>void}){
+export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>void;initialMode?:'import'|'form'}){
  const [data,setData]=useState<any>(null);
  const [songs,setSongs]=useState<SongRow[]>([]);
  const [templates,setTemplates]=useState<Template[]>([]);
@@ -456,8 +457,9 @@ useEffect(()=>{saveRef.current=save;});
       </div>
 
       {songs.length===0&&<p className="hint">No hay canciones todavía. Créalas aquí o impórtalas desde el Excel.</p>}
+      <AssignmentFormsPanel projectId={id} autoOpen={initialMode==='form'}/>
 
-      <details className="more-songs" open={songs.length>0}>
+       <details className="more-songs" open={songs.length>0||initialMode==='import'}>
        <summary>Agregar más piezas con un Excel</summary>
        <p className="hint">
         Sube otro Excel para sumar canciones a este proyecto. Las piezas nuevas se

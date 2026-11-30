@@ -2,11 +2,12 @@ import {useCallback,useEffect,useState} from 'react';
 import Dashboard from './pages/Dashboard';
 import Project from './pages/Project';
 import PublicComposition from './pages/PublicComposition';
+import PublicAssignmentForm from './pages/PublicAssignmentForm';
 import ConfirmProvider from './components/ConfirmModal';
 import AuthScreen from './components/AuthScreen';
 import AdminScreen from './components/AdminScreen';
 import {api} from './lib/api';
-import {parsePublicPath} from './lib/publicLink';
+import {parsePublicPath,parsePublicFormPath} from './lib/publicLink';
 import './styles.css';
 
 export type Session={id:number;name:string;email:string;role:string;active:boolean;must_change_password:boolean};
@@ -25,6 +26,7 @@ export default function App(){
  const [ready,setReady]=useState(false);
  const [view,setView]=useState<View>('app');
  const [project,setProject]=useState<number>();
+ const [projectStart,setProjectStart]=useState<'import'|'form'|undefined>();
 
  const check=useCallback(async()=>{
   try{
@@ -33,7 +35,7 @@ export default function App(){
   }catch{
    // Sin sesion valida: se limpia el estado de la sesion anterior, para no
    // mostrar datos de otro usuario al cambiar de cuenta.
-   setUser(null);setProject(undefined);setView('app');
+   setUser(null);setProject(undefined);setProjectStart(undefined);setView('app');
   }finally{setReady(true);}
  },[]);
 
@@ -45,6 +47,8 @@ export default function App(){
  // No hay enrutador en la app (la vista es estado); esto es toda la "ruta".
  const tokenPublico=parsePublicPath(window.location.pathname);
  if(tokenPublico)return <PublicComposition token={tokenPublico}/>;
+ const tokenFormulario=parsePublicFormPath(window.location.pathname);
+ if(tokenFormulario)return <PublicAssignmentForm token={tokenFormulario}/>;
 
  if(!ready)return <div className="auth-wrap"><p>Cargando…</p></div>;
 
@@ -56,7 +60,7 @@ export default function App(){
 
  const salir=async()=>{
   try{await api.logout();}catch{/* se cierra igual: la cookie se limpia */}
-  setUser(null);setProject(undefined);
+  setUser(null);setProject(undefined);setProjectStart(undefined);
  };
 
  if(view==='admin'&&user.role==='admin'){
@@ -80,8 +84,8 @@ export default function App(){
   <ConfirmProvider>
    {barra}
    {project
-    ?<Project id={project} onBack={()=>setProject(undefined)}/>
-    :<Dashboard open={setProject}/>}
+    ?<Project id={project} initialMode={projectStart} onBack={()=>{setProject(undefined);setProjectStart(undefined);}}/>
+    :<Dashboard open={(id,mode)=>{setProject(id);setProjectStart(mode);}}/>}
   </ConfirmProvider>
  );
 }

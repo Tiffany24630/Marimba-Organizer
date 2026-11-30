@@ -6,7 +6,7 @@ import PublicLinksList from '../components/PublicLinksList';
 import {useConfirm} from '../hooks/useConfirm';
 import type {Template} from '../types';
 
-export default function Dashboard({open}:{open:(id:number)=>void}){
+export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')=>void}){
  const [projects,setProjects]=useState<any[]>([]);
  const [templates,setTemplates]=useState<Template[]>([]);
  const [msg,setMsg]=useState<{kind:'ok'|'err';text:string}|null>(null);
@@ -102,7 +102,7 @@ export default function Dashboard({open}:{open:(id:number)=>void}){
  const [blankName,setBlankName]=useState('');
  const [blankDesc,setBlankDesc]=useState('');
 
- const createBlankProject=async()=>{
+ const createBlankProject=async(mode:'import'|'form')=>{
   const name=blankName.trim();
   if(!name){setMsg({kind:'err',text:'El proyecto necesita un nombre.'});return;}
   setBusy(0);
@@ -111,7 +111,7 @@ export default function Dashboard({open}:{open:(id:number)=>void}){
    setMsg({kind:'ok',text:`Proyecto "${name}" creado. Ya puedes agregar canciones, personas y marimbas.`});
    setBlankOpen(false);setBlankName('');setBlankDesc('');
    load();
-   open(p.id);
+   open(p.id,mode);
   }catch(e:any){
    setMsg({kind:'err',text:String(e.message||e)});
   }finally{setBusy(null);}
@@ -181,11 +181,13 @@ export default function Dashboard({open}:{open:(id:number)=>void}){
          placeholder="Notas internas"/>
        </label>
        <div className="pp-form-actions">
-        <button className="primary" onClick={createBlankProject}
+         <button className="primary" onClick={()=>createBlankProject('import')}
          disabled={busy!==null||!blankName.trim()}>
          {busy!==null?'Creando…':'Crear y abrir'}
-        </button>
-        <button onClick={()=>setBlankOpen(false)}>Cancelar</button>
+         </button>
+         <button onClick={()=>createBlankProject('form')}
+          disabled={busy!==null||!blankName.trim()}>Crear formulario público</button>
+         <button onClick={()=>setBlankOpen(false)}>Cancelar</button>
        </div>
       </div>
      )}
