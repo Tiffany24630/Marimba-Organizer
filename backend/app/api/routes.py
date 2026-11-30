@@ -1189,16 +1189,22 @@ def apply_composition_assignments(cid: int, payload: dict,
             e['marimbaId'] = d[0]
             e['marimbaPositionId'] = d[1]
 
-    # Las personas que siguen en la propuesta conservan sus ids y se mueven a su
-    # puesto. Las que se quedan sin puesto salen del lienzo (su historial en la
-    # base no se toca).
+    # Las personas se conservan aunque la propuesta las deje sin puesto. Antes
+    # se eliminaban del lienzo todas las personas que no aparecían en `destino`,
+    # lo que hacía parecer que la composición completa se había vaciado. Una
+    # propuesta solo debe cambiar asignaciones; nunca destruir marimbas ni
+    # elementos existentes.
     final = []
     for e in elements:
         if isinstance(e, dict) and e.get('type') == 'person':
-            if e.get('personId') in destino:
-                final.append(e)
-        else:
-            final.append(e)
+            pid = e.get('personId')
+            if pid in destino:
+                e['marimbaId'], e['marimbaPositionId'] = destino[pid]
+            elif e.get('marimbaPositionId') in slots:
+                # Queda como persona libre, sin borrar su representación.
+                e.pop('marimbaId', None)
+                e.pop('marimbaPositionId', None)
+        final.append(e)
 
     nueva = Composition(project_id=comp.project_id, song_id=comp.song_id,
                         name=payload.get('name') or comp.name,

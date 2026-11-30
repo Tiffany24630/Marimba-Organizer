@@ -116,4 +116,13 @@ export const api={
   // Auditoria de solo lectura: el backend filtra por PROPIEDAD en la consulta
   // y no devuelve token, huella ni ids internos (el token no es recuperable).
   publicLinksList:()=>req('/public-links'),
+ // Formularios públicos de disponibilidad.
+ forms:(projectId:number)=>req(`/projects/${projectId}/forms`),
+ createForm:(projectId:number,payload:any)=>req(`/projects/${projectId}/forms`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
+ updateForm:(id:number,payload:any)=>req(`/forms/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
+ closeForm:(id:number)=>req(`/forms/${id}/close`,{method:'POST'}),
+ formResponses:(id:number)=>req(`/forms/${id}/responses`),
+ generateFormSongs:(id:number)=>req(`/forms/${id}/generate-songs`,{method:'POST'}),
+ publicForm:(token:string)=>req(`/public/forms/${encodeURIComponent(token)}`),
+ submitPublicForm:(token:string,payload:any)=>req(`/public/forms/${encodeURIComponent(token)}/responses`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
 };

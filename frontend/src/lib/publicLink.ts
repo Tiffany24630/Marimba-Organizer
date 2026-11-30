@@ -5,6 +5,14 @@
  * renderice (la ruta) se pueda verificar con `node --test`.
  */
 const PREFIX='/public/compositions/';
+const FORM_PREFIX='/public/forms/';
+
+export function parsePublicFormPath(pathname:string):string|null{
+  if(typeof pathname!=='string'||!pathname.startsWith(FORM_PREFIX))return null;
+  const token=pathname.slice(FORM_PREFIX.length);
+  if(!token||!/^[A-Za-z0-9_-]+$/.test(token))return null;
+  return token;
+}
 
 /**
  * Extrae el token de una ruta. Devuelve `null` si la ruta NO es la publica.

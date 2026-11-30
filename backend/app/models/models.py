@@ -133,6 +133,7 @@ class Project(Base):
     owner=relationship('User',back_populates='projects')
     songs=relationship('Song',back_populates='project',cascade='all, delete-orphan')
     compositions=relationship('Composition',back_populates='project',cascade='all, delete-orphan')
+    assignment_forms=relationship('AssignmentForm',back_populates='project',cascade='all, delete-orphan')
 
 class Person(Base):
     __tablename__='people'
@@ -181,6 +182,50 @@ class SongAssignment(Base):
     song=relationship('Song',back_populates='assignments')
     person=relationship('Person')
     position=relationship('Position')
+
+
+class AssignmentForm(Base):
+    """Formulario publico de disponibilidad para un proyecto."""
+    __tablename__='assignment_forms'
+
+    id:Mapped[int]=mapped_column(primary_key=True)
+    project_id:Mapped[int]=mapped_column(ForeignKey('projects.id',ondelete='CASCADE'),index=True)
+    title:Mapped[str]=mapped_column(String(200))
+    description:Mapped[str|None]=mapped_column(Text,nullable=True)
+    token_hash:Mapped[str]=mapped_column(String(64),unique=True,index=True)
+    closes_at:Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True,index=True)
+    generated_at:Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True)
+    created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=now)
+    updated_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=now,onupdate=now)
+
+    project=relationship('Project',back_populates='assignment_forms')
+    questions=relationship('AssignmentQuestion',back_populates='form',cascade='all, delete-orphan',order_by='AssignmentQuestion.order_index')
+    responses=relationship('AssignmentResponse',back_populates='form',cascade='all, delete-orphan')
+
+
+class AssignmentQuestion(Base):
+    __tablename__='assignment_questions'
+
+    id:Mapped[int]=mapped_column(primary_key=True)
+    form_id:Mapped[int]=mapped_column(ForeignKey('assignment_forms.id',ondelete='CASCADE'),index=True)
+    order_index:Mapped[int]=mapped_column(Integer,default=0)
+    piece_name:Mapped[str]=mapped_column(String(200))
+    options:Mapped[list]=mapped_column(JSON,default=list,nullable=False)
+    required:Mapped[bool]=mapped_column(default=True)
+
+    form=relationship('AssignmentForm',back_populates='questions')
+
+
+class AssignmentResponse(Base):
+    __tablename__='assignment_responses'
+
+    id:Mapped[int]=mapped_column(primary_key=True)
+    form_id:Mapped[int]=mapped_column(ForeignKey('assignment_forms.id',ondelete='CASCADE'),index=True)
+    respondent_name:Mapped[str]=mapped_column(String(200))
+    answers:Mapped[dict]=mapped_column(JSON,default=dict,nullable=False)
+    submitted_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=now,index=True)
+
+    form=relationship('AssignmentForm',back_populates='responses')
 
 class MarimbaTemplate(Base):
     __tablename__='marimba_templates'
