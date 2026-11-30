@@ -187,8 +187,9 @@ def generate_songs(fid: int, db: Session = Depends(get_db),
         db.add(song)
         db.flush()
         for response in form.responses:
-            answer = (response.answers or {}).get(str(q.id))
-            if not answer:
+            raw_answers = (response.answers or {}).get(str(q.id))
+            answers = raw_answers if isinstance(raw_answers, list) else ([raw_answers] if raw_answers else [])
+            if not answers:
                 continue
             name = response.respondent_name.strip()
             key = (name.lower(), project.id)
@@ -198,14 +199,15 @@ def generate_songs(fid: int, db: Session = Depends(get_db),
                 db.add(person)
                 db.flush()
                 existing_people[key] = person
-            pos = positions.get(str(answer).strip().lower())
-            if not pos:
-                pos = Position(name=str(answer).strip())
-                db.add(pos)
-                db.flush()
-                positions[pos.name.strip().lower()] = pos
-            db.add(SongAssignment(song_id=song.id, person_id=person.id,
-                                  position_id=pos.id, mark='FORM'))
+            for answer in answers:
+                pos = positions.get(str(answer).strip().lower())
+                if not pos:
+                    pos = Position(name=str(answer).strip())
+                    db.add(pos)
+                    db.flush()
+                    positions[pos.name.strip().lower()] = pos
+                db.add(SongAssignment(song_id=song.id, person_id=person.id,
+                                      position_id=pos.id, mark='FORM'))
         songs.append(song)
     form.generated_at = datetime.now(timezone.utc)
     db.commit()
@@ -244,13 +246,15 @@ def submit_public_form(token: str, payload: dict, db: Session = Depends(get_db))
     allowed = {str(q.id): set(q.options) for q in form.questions}
     clean = {}
     for q in form.questions:
-        value = str(answers.get(str(q.id)) or '').strip()
-        if q.required and not value:
+        raw = answers.get(str(q.id))
+        values = raw if isinstance(raw, list) else ([raw] if raw else [])
+        values = list(dict.fromkeys(str(x).strip() for x in values if str(x).strip()))
+        if q.required and not values:
             raise HTTPException(422, f'Responde la pieza "{q.piece_name}".')
-        if value and value not in allowed[str(q.id)]:
+        if any(value not in allowed[str(q.id)] for value in values):
             raise HTTPException(422, 'Una respuesta no pertenece a las opciones del formulario.')
-        if value:
-            clean[str(q.id)] = value
+        if values:
+            clean[str(q.id)] = values
     db.add(AssignmentResponse(form_id=form.id, respondent_name=name, answers=clean))
     db.commit()
     return {'submitted': True}

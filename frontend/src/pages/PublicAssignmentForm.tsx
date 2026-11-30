@@ -6,7 +6,7 @@ type FormData={title:string;description:string|null;closed:boolean;closes_at:str
 export default function PublicAssignmentForm({token}:{token:string}){
  const [form,setForm]=useState<FormData|null>(null);
  const [name,setName]=useState('');
- const [answers,setAnswers]=useState<Record<string,string>>({});
+ const [answers,setAnswers]=useState<Record<string,string[]>>({});
  const [message,setMessage]=useState('');
  const [busy,setBusy]=useState(false);
  useEffect(()=>{api.publicForm(token).then(setForm).catch(()=>setMessage('Este formulario no existe o ya no está disponible.'));},[token]);
@@ -23,8 +23,8 @@ export default function PublicAssignmentForm({token}:{token:string}){
   <label className="field">Tu nombre
    <input value={name} onChange={e=>setName(e.target.value)} required autoFocus placeholder="Escribe tu nombre"/>
   </label>
-  {form.questions.map(q=><fieldset className="form-question" key={q.id}><legend>{q.piece_name}</legend>
-   {q.options.map(option=><label className="choice" key={option}><input type="radio" name={`q-${q.id}`} value={option} checked={answers[String(q.id)]===option} onChange={()=>setAnswers(a=>({...a,[q.id]:option}))} required={q.required}/>{option}</label>)}
+  {form.questions.map(q=><fieldset className="form-question" key={q.id}><legend>{q.piece_name} <small>(puedes elegir varios)</small></legend>
+   {q.options.map(option=>{const selected=answers[String(q.id)]||[];return <label className="choice" key={option}><input type="checkbox" name={`q-${q.id}`} value={option} checked={selected.includes(option)} onChange={e=>setAnswers(a=>({...a,[q.id]:e.target.checked?[...selected,option]:selected.filter(x=>x!==option)}))}/>{option}</label>})}
   </fieldset>)}
   {message&&<p className={message==='Respuesta guardada correctamente.'?'auth-ok':'error'}>{message}</p>}
   {message!=='Respuesta guardada correctamente.'&&<button className="primary" disabled={busy}>{busy?'Guardando…':'Enviar respuesta'}</button>}
