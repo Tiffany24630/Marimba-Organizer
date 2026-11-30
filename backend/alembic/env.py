@@ -17,7 +17,10 @@ target_metadata = Base.metadata
 
 def _database_url() -> str:
     """Use DATABASE_URL when supplied; keep alembic.ini usable locally."""
-    return os.environ.get("DATABASE_URL") or settings.database_url
+    url = os.environ.get("DATABASE_URL") or settings.database_url
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
 
 
 def run_migrations_offline() -> None:
