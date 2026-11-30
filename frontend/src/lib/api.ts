@@ -23,7 +23,12 @@ async function req(path:string,options:RequestInit={}){
   // Sin token, el backend respondera 403. No se intenta sortearlo.
   if(t)headers['X-CSRF-Token']=t;
  }
- const r=await fetch(API+path,{credentials:'include',...options,headers});
+ let r:Response;
+ try{
+  r=await fetch(API+path,{credentials:'include',...options,headers});
+ }catch{
+  throw new Error('No se pudo conectar con la API. Verifica que el servicio de Render esté activo y que VITE_API_URL sea /api.');
+ }
  if(!r.ok)throw new Error(await r.text());
  return r.json();
 }
