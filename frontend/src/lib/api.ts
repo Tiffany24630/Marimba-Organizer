@@ -59,14 +59,12 @@ export const api={
  login:(email:string,password:string)=>req('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}),
  logout:()=>req('/auth/logout',{method:'POST'}),
  me:()=>req('/auth/me'),
- forgotPassword:(email:string)=>req('/auth/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}),
- resetPassword:(token:string,new_password:string)=>req('/auth/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,new_password})}),
  changePassword:(current_password:string,new_password:string)=>req('/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password,new_password})}),
  // Administracion: el backend comprueba el rol; la UI solo la oculta.
  adminUsers:(q:string='')=>req('/admin/users'+(q?`?q=${encodeURIComponent(q)}`:'')),
  adminCreateUser:(p:{name:string;email:string;password:string})=>req('/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}),
  adminSetActive:(id:number,active:boolean)=>req(`/admin/users/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active})}),
- adminSendReset:(id:number)=>req(`/admin/users/${id}/send-reset`,{method:'POST'}),
+ adminResetPassword:(id:number,new_password:string)=>req(`/admin/users/${id}/reset-password`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({new_password})}),
  // --- Fase 7D: colaboracion y auditoria ---
  // Solo el propietario puede compartir: el backend lo comprueba igual que la
  // interfaz. Estos endpoints nunca devuelven contrasenas ni hashes.

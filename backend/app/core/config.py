@@ -24,23 +24,7 @@ class Settings(BaseSettings):
     # Origen publico, usado para construir el enlace de recuperacion.
     public_base_url: str = "http://localhost:5173"
 
-    # --- Fase 7C: correo (recuperacion de contrasena) ---
-    # 'console' imprime el enlace por salida estandar: es el modo de desarrollo,
-    # identifiedo como tal, y NO simula un envio real. En produccion debe
-    # configurarse 'smtp' con las variables de abajo.
-    mail_provider: str = "console"
-    smtp_host: str = ""
-    smtp_port: int = 587
-    smtp_user: str = ""
-    smtp_password: str = ""
-    smtp_use_tls: bool = True
-    mail_from: str = "no-reply@marimba.local"
-
-    # --- Fase 7C: recuperacion de contrasena ---
-    reset_ttl_minutes: int = 60
-    # Ventana de antiguedad maxima de la ultima peticion por IP/correo, para
-    # frenar el envio masivo de correos.
-    reset_rate_limit_minutes: int = 15
+    # El acceso perdido se recupera con ayuda de un superadministrador.
 
     # --- Fase 9J: rate-limit del acceso publico por token ---
     # Ventana deslizante por IP de conexion directa. 60 req / 60 s por defecto:
@@ -101,13 +85,6 @@ def validar_configuracion_produccion() -> None:
                           for o in origins):
         errores.append('CORS_ORIGINS debe contener solo orígenes externos válidos')
 
-    if (settings.mail_provider or '').lower() != 'smtp':
-        errores.append('MAIL_PROVIDER=smtp es obligatorio')
-    if not settings.smtp_host or not settings.smtp_user or \
-            not settings.smtp_password or not settings.mail_from:
-        errores.append('la configuración SMTP productiva está incompleta')
-    if settings.smtp_port <= 0:
-        errores.append('SMTP_PORT debe ser positivo')
     if not settings.secure_cookies:
         errores.append('SECURE_COOKIES=true es obligatorio con HTTPS')
     if settings.rate_limit_store.strip().lower() not in ('redis', 'distributed'):
@@ -142,14 +119,4 @@ if settings.public_base_url.startswith('https://') and not settings.secure_cooki
     _log.warning('PUBLIC_BASE_URL es https pero SECURE_COOKIES=false: las '
                  'cookies de sesion viajarian sin la marca Secure.')
 
-if (settings.mail_provider or '').lower() == 'smtp':
-    if not settings.smtp_host:
-        _log.error('MAIL_PROVIDER=smtp pero SMTP_HOST esta vacio: el envio de '
-                   'correos fallara. Configura SMTP_HOST o vuelve a console.')
-    if 'localhost' in settings.public_base_url:
-        _log.error('MAIL_PROVIDER=smtp y PUBLIC_BASE_URL apunta a %s: los '
-                   'enlaces se generaran con una URL que no es la del '
-                   'despliegue real.', settings.public_base_url)
-
 SESSION_TTL = timedelta(minutes=settings.session_ttl_minutes)
-RESET_TTL = timedelta(minutes=settings.reset_ttl_minutes)

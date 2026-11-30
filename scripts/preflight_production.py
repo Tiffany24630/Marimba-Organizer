@@ -2,7 +2,7 @@
 
 No importa la aplicacion, no abre conexiones y no ejecuta migraciones. Solo
 comprueba nombres, formatos y archivos locales; por eso un resultado OK no
-implica que PostgreSQL, Redis o SMTP esten disponibles.
+implica que PostgreSQL y Redis esten disponibles.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
-SECRET_WORDS = ("SECRET", "PASSWORD", "TOKEN", "API_KEY", "DSN", "DATABASE", "REDIS", "SMTP")
+SECRET_WORDS = ("SECRET", "PASSWORD", "TOKEN", "API_KEY", "DSN", "DATABASE", "REDIS")
 
 
 def _is_local(url: str) -> bool:
@@ -35,7 +35,6 @@ def _check_environment() -> list[str]:
         "SCHEMA_MANAGED_EXTERNALLY": "true",
         "SECURE_COOKIES": "true",
         "RATE_LIMIT_STORE": "redis",
-        "MAIL_PROVIDER": "smtp",
         "VITE_DEPLOY_ENV": "production",
         "VITE_API_URL": "/api",
     }
@@ -63,15 +62,6 @@ def _check_environment() -> list[str]:
             errors.append("CORS_ORIGINS contiene un origen local o invalido")
     if base and origins and _origin(base) not in {_origin(item) for item in origins}:
         errors.append("PUBLIC_BASE_URL no esta incluido en CORS_ORIGINS")
-
-    for name in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM"):
-        if not os.environ.get(name, "").strip():
-            errors.append(f"{name} es obligatorio para SMTP")
-    try:
-        if int(os.environ.get("SMTP_PORT", "0")) <= 0:
-            errors.append("SMTP_PORT debe ser positivo")
-    except ValueError:
-        errors.append("SMTP_PORT debe ser numerico")
 
     for name, value in os.environ.items():
         if name.startswith("VITE_") and any(word in name.upper() for word in SECRET_WORDS):
@@ -119,7 +109,7 @@ def _check_files(root: Path, dist: Path | None) -> list[str]:
                     content = path.read_text(encoding="utf-8", errors="ignore")
                     if re.search(r"https?://(?:localhost|127\\.0\\.0\\.1)(?::|/|$)", content, re.I):
                         errors.append("el bundle contiene una URL localhost")
-                    if re.search(r"(?:DATABASE_URL|REDIS_URL|SMTP_PASSWORD|SECRET_KEY|API_KEY)", content, re.I):
+                    if re.search(r"(?:DATABASE_URL|REDIS_URL|SECRET_KEY|API_KEY)", content, re.I):
                         errors.append("el bundle contiene el nombre de una variable secreta")
     return errors
 

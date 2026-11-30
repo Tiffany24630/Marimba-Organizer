@@ -60,12 +60,12 @@ export default function AdminScreen({onBack}:{onBack:()=>void}){
 
  const recuperar=async(u:AdminUser)=>{
   setMsg(null);
+  const newPassword=window.prompt(`Nueva contraseña temporal para ${u.email}`,'');
+  if(newPassword===null)return;
+  if(!newPassword){setMsg({kind:'err',text:'Debes escribir una contraseña temporal.'});return;}
   try{
-   const r=await api.adminSendReset(u.id);
-   setMsg({kind:'ok',text:r.delivered
-    ?'Correo de recuperacion enviado.'
-    :'Proceso iniciado, pero NO se envio ningun correo: el proveedor no esta '
-     +'configurado. Revisa MAIL_PROVIDER y las variables SMTP en el servidor.'});
+   await api.adminResetPassword(u.id,newPassword);
+   setMsg({kind:'ok',text:'Contraseña temporal asignada. Comunícasela al usuario por un canal seguro; deberá cambiarla al entrar.'});
   }catch(e:any){setMsg({kind:'err',text:String(e.message||e)});}
  };
 
@@ -116,7 +116,7 @@ export default function AdminScreen({onBack}:{onBack:()=>void}){
         <td>{u.active?'Activo':'Inactivo'}</td>
         <td>
          <button onClick={()=>toggle(u)}>{u.active?'Desactivar':'Activar'}</button>{' '}
-         <button onClick={()=>recuperar(u)}>Enviar recuperación</button>
+         <button onClick={()=>recuperar(u)}>Restablecer contraseña</button>
         </td>
        </tr>
       ))}

@@ -37,21 +37,15 @@ En **Environment Variables** coloca:
 | `CORS_ORIGINS` | URL final de Vercel, sin `/` final |
 | `RATE_LIMIT_STORE` | `redis` |
 | `REDIS_URL` | URL interna del Key Value de Render |
-| `MAIL_PROVIDER` | `smtp` |
-| `SMTP_HOST` | host SMTP |
-| `SMTP_PORT` | `587` |
-| `SMTP_USER` | usuario SMTP |
-| `SMTP_PASSWORD` | contraseña SMTP |
-| `SMTP_USE_TLS` | `true` |
-| `MAIL_FROM` | remitente verificado |
-
 No uses comillas. Verifica `https://<api>.onrender.com/health`. En un Shell seguro de Render crea el primer administrador:
 
 ```powershell
 python -m app.cli create-admin --email admin@tu-dominio.com --name Administrador
 ```
 
-En producción `/docs` está deshabilitado.
+En producción `/docs` está deshabilitado. La recuperación de acceso no usa
+correo: un superadministrador restablece la contraseña desde Administración de
+usuarios y el usuario debe cambiar la contraseña temporal al entrar.
 
 ## Vercel: web
 
@@ -71,7 +65,7 @@ eas login
 eas build:configure
 ```
 
-En `mobile/eas.json`, reemplaza `https://marimba-organizer.vercel.app` por el dominio Vercel real y ejecuta `eas build --platform android --profile production`. Prueba localmente con `$env:EXPO_PUBLIC_WEB_URL="https://<tu-proyecto>.vercel.app"; npx expo start`. No agregues `DATABASE_URL`, SMTP, Redis ni contraseñas a Expo.
+En `mobile/eas.json`, reemplaza `https://marimba-organizer.vercel.app` por el dominio Vercel real y ejecuta `eas build --platform android --profile production`. Prueba localmente con `$env:EXPO_PUBLIC_WEB_URL="https://<tu-proyecto>.vercel.app"; npx expo start`. No agregues `DATABASE_URL`, Redis ni contraseñas a Expo.
 
 ## Electron
 

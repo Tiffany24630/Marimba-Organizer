@@ -9,7 +9,7 @@ import {api} from './lib/api';
 import {parsePublicPath} from './lib/publicLink';
 import './styles.css';
 
-export type Session={id:number;name:string;email:string;role:string;active:boolean};
+export type Session={id:number;name:string;email:string;role:string;active:boolean;must_change_password:boolean};
 type View='app'|'admin';
 
 /**
@@ -50,6 +50,10 @@ export default function App(){
 
  if(!user)return <AuthScreen onAuthenticated={()=>{void check();}}/>;
 
+ if(user.must_change_password){
+  return <ForcedPasswordChange onDone={()=>{void check();}}/>;
+ }
+
  const salir=async()=>{
   try{await api.logout();}catch{/* se cierra igual: la cookie se limpia */}
   setUser(null);setProject(undefined);
@@ -80,4 +84,28 @@ export default function App(){
     :<Dashboard open={setProject}/>}
   </ConfirmProvider>
  );
+}
+
+function ForcedPasswordChange({onDone}:{onDone:()=>void}){
+ const [current,setCurrent]=useState('');
+ const [next,setNext]=useState('');
+ const [message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false);
+ const submit=async(e:React.FormEvent)=>{
+  e.preventDefault();setBusy(true);setMessage('');
+  try{await api.changePassword(current,next);onDone();}
+  catch(err:any){
+   let text=String(err?.message||err);
+   try{const json=JSON.parse(text);if(json.detail)text=json.detail;}catch{}
+   setMessage(text);
+  }finally{setBusy(false);}
+ };
+ return <main className="auth-wrap"><form className="auth-card" onSubmit={submit}>
+  <h1>Cambia tu contraseña</h1>
+  <p className="hint">Un superadministrador estableció una contraseña temporal. Debes cambiarla antes de continuar.</p>
+  <label className="field">Contraseña temporal<input type="password" value={current} onChange={e=>setCurrent(e.target.value)} required/></label>
+  <label className="field">Nueva contraseña<input type="password" value={next} onChange={e=>setNext(e.target.value)} required/></label>
+  {message&&<p className="auth-err">{message}</p>}
+  <button className="primary" disabled={busy||!current||!next}>{busy?'Guardando…':'Cambiar contraseña'}</button>
+ </form></main>;
 }
