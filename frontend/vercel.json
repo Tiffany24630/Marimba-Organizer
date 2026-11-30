@@ -6,6 +6,14 @@
     {
       "source": "/api/:path*",
       "destination": "https://marimba-organizer-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/public/forms/:token",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/public/compositions/:token",
+      "destination": "/index.html"
     }
   ],
   "headers": [

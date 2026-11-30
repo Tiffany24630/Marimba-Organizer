@@ -21,8 +21,16 @@ export type Proposal={
  * Nada se persiste hasta pulsar "Aplicar": cancelar, cerrar o rechazar solo
  * descarta la propuesta en memoria.
  */
-export default function ProposalPreview({songId,songName,onApplied}:{
- songId:number; songName:string; onApplied:(compositionId:number)=>void;
+function readableError(error:any):string{
+ let text=String(error?.message||'');
+ try{const body=JSON.parse(text);text=body.detail||text;}catch{}
+ if(text.includes('no tiene una composici')||text.includes('no tiene marimbas'))
+  return 'Esta canción todavía no tiene marimbas. Abre el editor, agrega al menos una marimba y vuelve a calcular.';
+ return text||'No se pudo calcular la propuesta.';
+}
+
+export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:{
+ songId:number; songName:string; hasMarimbas:boolean; onApplied:(compositionId:number)=>void;
 }){
  const [data,setData]=useState<Proposal|null>(null);
  const [busy,setBusy]=useState(false);
@@ -32,7 +40,7 @@ export default function ProposalPreview({songId,songName,onApplied}:{
  const calcular=async()=>{
   setBusy(true); setError('');
   try{ setData(await api.proposeOnComposition(songId)); }
-  catch(e:any){ setError(e?.message||'No se pudo calcular la propuesta.'); setData(null); }
+  catch(e:any){ setError(readableError(e)); setData(null); }
   finally{ setBusy(false); }
  };
 
@@ -58,7 +66,8 @@ export default function ProposalPreview({songId,songName,onApplied}:{
   <div className="proposal">
    <p className="hint">El motor propondrá personas para los puestos de las marimbas
     que ya tienes colocadas. No se creará ni moverá ninguna marimba.</p>
-   <button className="primary" onClick={calcular} disabled={busy||!songId}>
+   {!hasMarimbas&&<p className="hint">Para proponer puestos primero agrega una marimba en el lienzo.</p>}
+   <button className="primary" onClick={calcular} disabled={busy||!songId||!hasMarimbas}>
     {busy?'Calculando…':'Proponer distribución'}
    </button>
    {error&&<p className="error">{error}</p>}

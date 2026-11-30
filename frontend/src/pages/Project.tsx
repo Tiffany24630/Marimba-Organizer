@@ -690,9 +690,14 @@ useEffect(()=>{saveRef.current=save;});
          y no persiste hasta pulsar Aplicar. */}
        {openSongId!=null&&songRow&&(
         <ProposalPreview songId={openSongId} songName={songRow.name}
+          hasMarimbas={elements.some(e=>e.type==='marimba')}
          onApplied={(comp:any)=>{
           setData((d:any)=>d?{...d,compositions:[...(d?.compositions||[]),comp]}:d);
-          setCompId(comp.id);setCompName(comp.name||'');setElements(comp.data?.elements||[]);select(null);reloadSongs(id);
+           // Defensa adicional de UI: una respuesta antigua o incompleta del
+           // backend nunca debe vaciar el lienzo que el usuario ya tenía.
+           const nextElements=Array.isArray(comp.data?.elements)&&comp.data.elements.length
+            ?comp.data.elements:useComposition.getState().elements;
+           setCompId(comp.id);setCompName(comp.name||'');setElements(nextElements);select(null);reloadSongs(id);
          }} />
        )}
        {/* 7D: la seccion Compartir es solo del propietario. El backend la

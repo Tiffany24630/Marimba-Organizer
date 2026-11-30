@@ -199,6 +199,7 @@
 .form-builder{display:flex;flex-direction:column;gap:10px;border-top:1px solid #e5e7eb;padding-top:12px}
 .form-question-editor{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:center}
 .form-question-editor input,.form-row input{padding:9px;border:1px solid #d1d5db;border-radius:8px;min-width:0}
+.quick-options{display:flex;gap:8px;flex-wrap:wrap}.quick-options input{flex:1;min-width:240px;padding:9px;border:1px solid #d1d5db;border-radius:8px}
 .form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-top:8px}
 .form-row strong{min-width:180px}.form-row span{color:#6b7280;font-size:13px}.form-row label{font-size:12px;display:flex;align-items:center;gap:5px}
 .public-form{max-width:760px;margin:0 auto}.form-question{border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin:14px 0}.form-question legend{font-weight:700}.choice{display:block;padding:8px 0}.choice input{margin-right:8px}

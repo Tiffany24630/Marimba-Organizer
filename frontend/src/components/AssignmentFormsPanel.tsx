@@ -11,6 +11,7 @@ export default function AssignmentFormsPanel({projectId,autoOpen=false}:{project
  const [description,setDescription]=useState('');
  const [closesAt,setClosesAt]=useState('');
  const [questions,setQuestions]=useState<Question[]>([{piece_name:'',options:''}]);
+ const [commonOptions,setCommonOptions]=useState('Primera, Segunda, Centro, Bajo, Tenor');
  const [message,setMessage]=useState('');
  const [lastLink,setLastLink]=useState('');
  const [closeDrafts,setCloseDrafts]=useState<Record<number,string>>({});
@@ -35,7 +36,8 @@ export default function AssignmentFormsPanel({projectId,autoOpen=false}:{project
    <label className="field">Instrucciones<input value={description} onChange={e=>setDescription(e.target.value)} placeholder="Escoge un puesto por pieza"/></label>
    <label className="field">Cierre (opcional)<input type="datetime-local" value={closesAt} onChange={e=>setClosesAt(e.target.value)}/></label>
    <h3>Piezas y puestos disponibles</h3>
-   {questions.map((q,i)=><div className="form-question-editor" key={i}><input placeholder="Nombre de la pieza" value={q.piece_name} onChange={e=>updateQ(i,'piece_name',e.target.value)}/><input placeholder="Puestos separados por coma: Primera, Centro" value={q.options} onChange={e=>updateQ(i,'options',e.target.value)}/><button type="button" onClick={()=>setQuestions(x=>x.filter((_,n)=>n!==i))} disabled={questions.length===1}>Quitar</button></div>)}
+   <div className="quick-options"><input value={commonOptions} onChange={e=>setCommonOptions(e.target.value)} placeholder="Puestos frecuentes separados por coma"/><button type="button" onClick={()=>setQuestions(x=>x.map(q=>({...q,options:commonOptions})))}>Aplicar puestos a todas</button></div>
+   {questions.map((q,i)=><div className="form-question-editor" key={i}><input placeholder="Nombre de la pieza" value={q.piece_name} onChange={e=>updateQ(i,'piece_name',e.target.value)}/><input placeholder="Puestos separados por coma: Primera, Centro" value={q.options} onChange={e=>updateQ(i,'options',e.target.value)}/>{i>0&&<button type="button" onClick={()=>updateQ(i,'options',questions[i-1].options)}>Repetir anterior</button>}<button type="button" onClick={()=>setQuestions(x=>x.filter((_,n)=>n!==i))} disabled={questions.length===1}>Quitar</button></div>)}
    <button onClick={()=>setQuestions(x=>[...x,{piece_name:'',options:''}])}>＋ Agregar pieza</button>{' '}<button className="primary" onClick={create} disabled={busy||!title.trim()}>Crear y generar enlace</button>
   </div>}
   {message&&<p className="hint">{message} {lastLink&&<><input readOnly value={lastLink}/><button onClick={()=>copy(lastLink.split('/').pop()!)}>Copiar</button></>}</p>}
