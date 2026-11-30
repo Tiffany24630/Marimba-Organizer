@@ -41,7 +41,8 @@ OK = 0
 FALLO = 1
 
 def crear_admin(email: str, password: str, nombre: str = None,
-                forzar_promocion: bool = False) -> tuple[int, str]:
+                forzar_promocion: bool = False,
+                restablecer_password: bool = False) -> tuple[int, str]:
     """
     Crea (o promueve) el administrador indicado.
 
@@ -65,6 +66,12 @@ def crear_admin(email: str, password: str, nombre: str = None,
         u = db.query(User).filter(User.email == email).first()
         if u is not None:
             if u.role == 'admin':
+                if restablecer_password:
+                    u.password_hash = hash_password(password)
+                    u.must_change_password = True
+                    u.active = True
+                    db.commit()
+                    return OK, 'La contraseña del administrador ha sido restablecida.'
                 # Idempotente: repetir el comando no crea un segundo admin.
                 return OK, ('La cuenta ya existe y ya era administradora. '
                             'No se ha creado nada nuevo.')
@@ -126,6 +133,8 @@ def main(argv=None) -> int:
     ca.add_argument('--promover', action='store_true',
                     help='Convierte en admin una cuenta existente. Sin esta '
                          'bandera NO se toca una cuenta que ya existe.')
+    ca.add_argument('--restablecer', action='store_true',
+                    help='Restablece la contraseña de una cuenta administradora.')
     sub.add_parser(
         'schema-audit',
         help='Inspecciona el esquema sin modificar la base ni alembic_version.')
@@ -134,7 +143,8 @@ def main(argv=None) -> int:
     if args.comando == 'create-admin':
         codigo, mensaje = crear_admin(args.email, _leer_password(args),
                                       nombre=args.nombre,
-                                      forzar_promocion=args.promover)
+                                      forzar_promocion=args.promover,
+                                      restablecer_password=args.restablecer)
         # El mensaje jamas contiene la contrasena: `crear_admin` lo garantiza.
         print(mensaje)
         return codigo
