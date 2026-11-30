@@ -95,6 +95,11 @@ class RedisRateLimitStore:
             raise RateLimitUnavailable(
                 'RATE_LIMIT_STORE=redis requiere el paquete redis') from exc
         try:
+            # Render puede mostrar la dirección interna como host:puerto.
+            # redis-py necesita explícitamente el esquema.
+            url = (url or '').strip()
+            if not url.startswith(('redis://', 'rediss://', 'unix://')):
+                url = 'redis://' + url
             return cls(redis.Redis.from_url(url, decode_responses=True))
         except Exception as exc:  # pragma: no cover - deployment dependency
             raise RateLimitUnavailable('No se pudo configurar Redis') from exc
