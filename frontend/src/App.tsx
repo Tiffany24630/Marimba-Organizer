@@ -50,7 +50,7 @@ export default function App(){
  const tokenFormulario=parsePublicFormPath(window.location.pathname);
  if(tokenFormulario)return <PublicAssignmentForm token={tokenFormulario}/>;
 
- if(!ready)return <div className="auth-wrap"><p>Cargando…</p></div>;
+ if(!ready)return <LoadingScreen/>;
 
  if(!user)return <AuthScreen onAuthenticated={()=>{void check();}}/>;
 
@@ -88,6 +88,15 @@ export default function App(){
     :<Dashboard open={(id,mode)=>{setProject(id);setProjectStart(mode);}}/>}
   </ConfirmProvider>
  );
+}
+
+function LoadingScreen(){
+ return <main className="loading-screen"><section className="loading-card">
+  <div className="loading-mark">♪</div><h1>Marimba Organizer</h1>
+  <p>Estamos preparando tu espacio de trabajo…</p>
+  <div className="loading-track" aria-label="Cargando"><span/></div>
+  <small>El servidor puede tardar unos segundos en despertar.</small>
+ </section></main>;
 }
 
 function ForcedPasswordChange({onDone}:{onDone:()=>void}){

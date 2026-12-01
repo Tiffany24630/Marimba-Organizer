@@ -202,8 +202,8 @@
 .quick-options{display:flex;gap:8px;flex-wrap:wrap}.quick-options input{flex:1;min-width:240px;padding:9px;border:1px solid #d1d5db;border-radius:8px}
 .form-builder button,.assignment-forms button{min-height:42px;white-space:nowrap}
 .assignment-forms .form-row>div{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:700px){.form-question-editor{grid-template-columns:1fr}.form-question-editor button{width:100%}.quick-options button{width:100%}.form-row{align-items:stretch}.form-row label,.form-row>div{width:100%}.form-row input{flex:1}}
-.form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-top:8px}
+@media(max-width:700px){.form-question-editor{grid-template-columns:1fr}.form-question-editor button{width:100%}.quick-options button{width:100%}.form-row{display:flex;flex-direction:column;align-items:stretch}.form-row label,.form-row>div{width:100%}.form-row input{flex:1}.form-row>div{justify-content:flex-start}}
+.form-row{display:grid;grid-template-columns:minmax(160px,1fr) auto auto minmax(180px,auto);gap:10px;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-top:8px}
 .form-row strong{min-width:180px}.form-row span{color:#6b7280;font-size:13px}.form-row label{font-size:12px;display:flex;align-items:center;gap:5px}
 .public-form{max-width:760px;margin:0 auto}.form-question{border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin:14px 0}.form-question legend{font-weight:700}.choice{display:block;padding:8px 0}.choice input{margin-right:8px}
 .more-songs .card{margin-top:12px;box-shadow:none}
@@ -375,6 +375,8 @@
 /* ============ Fase 7C - acceso y administracion ============ */
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
  padding:16px;background:#0f172a}
+.loading-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,#e8f5e9,#f4f6f4 55%)}
+.loading-card{width:min(440px,100%);padding:38px 32px;text-align:center;background:#fff;border:1px solid #dce8dd;border-radius:24px;box-shadow:0 18px 50px #17351c18}.loading-mark{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:18px;background:#1a7523;color:#fff;font-size:32px;font-weight:800}.loading-card h1{margin:0;font-size:25px}.loading-card p{color:#5b6472;margin:10px 0 22px}.loading-card small{display:block;color:#7b8794;margin-top:14px}.loading-track{height:7px;overflow:hidden;border-radius:99px;background:#e5efe6}.loading-track span{display:block;width:42%;height:100%;border-radius:inherit;background:#1a7523;animation:loading-slide 1.2s ease-in-out infinite}@keyframes loading-slide{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
 .auth-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;
  background:#1f2937;color:#f9fafb;padding:24px;border-radius:12px;
  box-shadow:0 10px 30px rgba(0,0,0,.4)}

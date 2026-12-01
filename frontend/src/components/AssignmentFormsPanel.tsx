@@ -4,7 +4,7 @@ import {api} from '../lib/api';
 type Question={piece_name:string;options:string};
 type FormRow={id:number;title:string;description:string|null;token?:string;closes_at:string|null;closed:boolean;generated_at:string|null;response_count:number;questions:any[]};
 
-export default function AssignmentFormsPanel({projectId,autoOpen=false}:{projectId:number;autoOpen?:boolean}){
+export default function AssignmentFormsPanel({projectId,autoOpen=false,onGenerated}:{projectId:number;autoOpen?:boolean;onGenerated?:()=>void}){
  const [forms,setForms]=useState<FormRow[]>([]);
  const [open,setOpen]=useState(autoOpen);
  const [title,setTitle]=useState('');
@@ -27,7 +27,7 @@ export default function AssignmentFormsPanel({projectId,autoOpen=false}:{project
   finally{setBusy(false);}
  };
  const copy=async(token:string)=>{const url=`${location.origin}/public/forms/${token}`;await navigator.clipboard?.writeText(url);setMessage(`Enlace copiado: ${url}`);};
- const generate=async(id:number)=>{setBusy(true);try{await api.generateFormSongs(id);setMessage('Canciones y asignaciones generadas.');await load();}catch(e:any){setMessage(String(e.message||e));}finally{setBusy(false);}};
+ const generate=async(id:number)=>{setBusy(true);try{await api.generateFormSongs(id);setForms(rows=>rows.map(x=>x.id===id?{...x,generated_at:new Date().toISOString()}:x));setMessage('Canciones y asignaciones generadas.');await load();onGenerated?.();}catch(e:any){setMessage(String(e.message||e));}finally{setBusy(false);}};
  const saveClose=async(id:number)=>{setBusy(true);try{await api.updateForm(id,{closes_at:closeDrafts[id]?new Date(closeDrafts[id]).toISOString():null});setMessage('Fecha de cierre actualizada.');await load();}catch(e:any){setMessage(String(e.message||e));}finally{setBusy(false);}};
  return <section className="card assignment-forms">
   <div className="song-header-row"><div><h2>Formularios de asignación</h2><p className="hint">Recibe disponibilidades sin pedir cuentas ni iniciar sesión.</p></div><button className="primary" onClick={()=>setOpen(v=>!v)}>＋ Crear formulario</button></div>

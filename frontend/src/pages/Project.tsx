@@ -457,7 +457,7 @@ useEffect(()=>{saveRef.current=save;});
       </div>
 
       {songs.length===0&&<p className="hint">No hay canciones todavía. Créalas aquí o impórtalas desde el Excel.</p>}
-      <AssignmentFormsPanel projectId={id} autoOpen={initialMode==='form'}/>
+      <AssignmentFormsPanel projectId={id} autoOpen={initialMode==='form'} onGenerated={()=>{reloadSongs(id);reloadProject(id);}}/>
 
        <details className="more-songs" open={songs.length>0||initialMode==='import'}>
        <summary>Agregar más piezas con un Excel</summary>
