@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {api} from '../lib/api';
-import {useComposition} from '../store/composition';
+import {useComposition,isReadOnly} from '../store/composition';
 import type {MarimbaElement} from '../types';
 
 export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string,positions:string[])=>void}){
@@ -10,6 +10,10 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
  const focus=useComposition(s=>s.focus);
  const selectSlot=useComposition(s=>s.selectSlot);
  const toggleLock=useComposition(s=>s.toggleLock);
+ const addPosition=useComposition(s=>s.addPosition);
+ const [addingFor,setAddingFor]=useState<string|null>(null);
+ const [newPosition,setNewPosition]=useState('');
+ const readOnly=isReadOnly();
  const marimbas=elements.filter((e):e is MarimbaElement=>e.type==='marimba');
  return (
   <div className="marimba-panel">
@@ -18,19 +22,28 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
     {marimbas.length===0&&<p className="hint">Sin marimbas. Agrega una desde las plantillas de abajo.</p>}
     {marimbas.map(m=>{
      const occ=m.positions.filter(p=>p.personId!=null).length;
-     return (
+     return (<>
       <div key={m.id} className={`mp-row ${selectedId===m.id?'sel':''} ${m.locked?'locked':''}`}>
        <button className="pp-main" onClick={()=>focus(m.id)}
         title="Clic para seleccionarla y centrar la vista en ella">
         <b>{m.locked?'\u{1F512} ':''}{m.name}</b>
         <small>{m.positions.length} puestos · {occ} ocupados</small>
        </button>
+       <button className="pp-act add-position"
+        aria-label={`Agregar puesto a ${m.name}`} title={`Agregar puesto a ${m.name}`}
+        disabled={m.locked||readOnly}
+        onClick={()=>{setAddingFor(addingFor===m.id?null:m.id);setNewPosition('');}}>＋</button>
        <button className="pp-act lock"
         aria-label={m.locked?`Desbloquear ${m.name}`:`Bloquear ${m.name}`}
         title={m.locked?`${m.name} está bloqueada: clic para desbloquear`:`Bloquear ${m.name} (impide moverla, editar sus puestos y asignar)`}
         onClick={()=>toggleLock(m.id)}>{m.locked?'\u{1F512}':'\u{1F513}'}</button>
       </div>
-     );
+      {addingFor===m.id&&<div className="mp-add-position">
+       <input autoFocus value={newPosition} onChange={e=>setNewPosition(e.target.value)} placeholder="Ej. Primera" aria-label={`Nombre del nuevo puesto para ${m.name}`}
+        onKeyDown={e=>{if(e.key==='Enter'&&newPosition.trim()){addPosition(m.id,newPosition);setNewPosition('');setAddingFor(null);}}}/>
+       <button className="primary" disabled={!newPosition.trim()||m.locked||readOnly} onClick={()=>{addPosition(m.id,newPosition);setNewPosition('');setAddingFor(null);}}>Agregar</button>
+      </div>}
+     </>);
     })}
     {marimbas.length>0&&(
      <div className="mp-slots">

@@ -91,10 +91,14 @@ export default function App(){
 }
 
 function LoadingScreen(){
+ const [slow,setSlow]=useState(false);
+ useEffect(()=>{const timer=window.setTimeout(()=>setSlow(true),5000);return()=>window.clearTimeout(timer)},[]);
  return <main className="loading-screen"><section className="loading-card">
   <div className="loading-mark">♪</div><h1>Marimba Organizer</h1>
   <p>Estamos preparando tu espacio de trabajo…</p>
   <div className="loading-track" aria-label="Cargando"><span/></div>
+  <div className="loading-steps"><span className="done">✓ Sesión segura</span><span className={slow?'active':''}>{slow?'Despertando servidor':'Cargando datos'}</span><span>Tu tablero</span></div>
+  <p className="loading-status">{slow?'El servidor esta despertando. Casi listo...':'Conectando con tu espacio de trabajo'}</p>
   <small>El servidor puede tardar unos segundos en despertar.</small>
  </section></main>;
 }
