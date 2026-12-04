@@ -18,6 +18,7 @@ import {useConfirm} from '../hooks/useConfirm';
 import MarimbaPanel from '../components/MarimbaPanel';
 import ImportPanel from '../components/ImportPanel';
 import AssignmentFormsPanel from '../components/AssignmentFormsPanel';
+import Icon from '../components/Icon';
 import type {Song,Template} from '../types';
 
 type SongRow={
@@ -59,6 +60,7 @@ export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>vo
   const [verEnsayo,setVerEnsayo]=useState(false);
  // 7L: confirmación accesible para los cambios sin guardar.
  const confirmar=useConfirm();
+ const notify=confirmar.notify;
   const [inspectorW,setInspectorW]=useState(260);
   const [resizing,setResizing]=useState<'left'|'right'|null>(null);
  const [showInspector,setShowInspector]=useState(false);
@@ -111,7 +113,7 @@ export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>vo
    if(!alive)return;
    setData(x);
    reloadSongs(id);
-  }).catch((e:any)=>alert(e.message));
+  }).catch((e:any)=>notify({message:e.message||'No se pudo cargar el proyecto.',kind:'error'}));
   api.templates().then(t=>{if(alive)setTemplates(t)}).catch(()=>{});
   return()=>{alive=false};
  },[id,setElements,select]);
@@ -296,7 +298,7 @@ const onDrop=useCallback((ev:React.DragEvent<HTMLElement>)=>{
    reloadSongs(id);
   }catch(e:any){
    setSaveStatus('error');
-   alert(e.message);
+   notify({message:e.message||'No se pudo guardar la composición.',kind:'error'});
   }
  };
 // Keep the Ctrl+S indirection pointing at the CURRENT save closure. Declared here (not
@@ -309,19 +311,19 @@ useEffect(()=>{saveRef.current=save;});
  const saveAs=async()=>{
   if(!data||openSongId==null)return;
   const defaultName=compName?`${compName} (copia)`:`${song?.name||'Composición'} - Copia`;
-  const targetName=window.prompt('Guardar como nueva composición:',defaultName);
+  const targetName=await confirmar.prompt({title:'Guardar como nueva composición',message:'Escribe el nombre de la nueva composición.',defaultValue:defaultName,placeholder:'Nombre de la composición',okLabel:'Guardar'});
   if(targetName===null)return;
   const trimmed=targetName.trim();
   if(!trimmed){
-   alert('El nombre no puede estar vacío.');
+   notify({message:'El nombre no puede estar vacío.',kind:'error'});
    return;
   }
   if(trimmed===compName.trim()){
-   alert('El nombre de la copia debe ser distinto al de la composición actual.');
+   notify({message:'El nombre de la copia debe ser distinto al de la composición actual.',kind:'error'});
    return;
   }
   if(elements.length===0){
-   alert('No hay nada que copiar: el lienzo está vacío.');
+   notify({message:'No hay nada que copiar: el lienzo está vacío.',kind:'error'});
    return;
   }
   setSaveStatus('saving');
@@ -344,12 +346,12 @@ useEffect(()=>{saveRef.current=save;});
    reloadSongs(id);
   }catch(e:any){
    setSaveStatus('error');
-   alert('No se pudo guardar la copia: '+(e.message||e));
+   notify({message:'No se pudo guardar la copia: '+(e.message||e),kind:'error'});
   }
  };
 
  const duplicateComp=async(cid:number,currentName:string)=>{
-  const targetName=window.prompt('Nombre de la copia independiente:',`${currentName} (copia)`);
+ const targetName=await confirmar.prompt({title:'Duplicar composición',message:'Escribe el nombre de la copia independiente.',defaultValue:`${currentName} (copia)`,placeholder:'Nombre de la copia',okLabel:'Duplicar'});
   if(targetName===null)return;
   try{
    const copy=await api.duplicateComposition(cid,{name:targetName.trim()||undefined});
@@ -363,16 +365,16 @@ useEffect(()=>{saveRef.current=save;});
     setSaveStatus('idle');
    }
   }catch(e:any){
-   alert(e.message);
+   notify({message:e.message||'No se pudo duplicar la composición.',kind:'error'});
   }
  };
 
  const renameComp=async(cid:number,currentName:string)=>{
-  const n=window.prompt('Nuevo nombre de la composición:',currentName);
+  const n=await confirmar.prompt({title:'Renombrar composición',message:'Escribe el nuevo nombre.',defaultValue:currentName,placeholder:'Nombre de la composición',okLabel:'Guardar'});
   if(n===null)return;
   const trimmed=n.trim();
   if(!trimmed){
-   alert('El nombre no puede estar vacío.');
+   notify({message:'El nombre no puede estar vacío.',kind:'error'});
    return;
   }
   try{
@@ -383,7 +385,7 @@ useEffect(()=>{saveRef.current=save;});
    }
    reloadSongs(id);
   }catch(e:any){
-   alert(e.message);
+   notify({message:e.message||'No se pudo renombrar la composición.',kind:'error'});
   }
  };
 
@@ -404,7 +406,7 @@ useEffect(()=>{saveRef.current=save;});
    }
    reloadSongs(id);
   }catch(e:any){
-   alert(e.message);
+   notify({message:e.message||'No se pudo eliminar la composición.',kind:'error'});
   }
  };
 
@@ -418,13 +420,13 @@ useEffect(()=>{saveRef.current=save;});
      <button onClick={onBack} title="Volver al inicio">← Inicio</button>
      <button title="Renombrar este proyecto"
       onClick={async()=>{
-       const n=window.prompt('Nuevo nombre del proyecto:',data.project.name);
+       const n=await confirmar.prompt({title:'Renombrar proyecto',message:'Escribe el nuevo nombre del proyecto.',defaultValue:data.project.name,placeholder:'Nombre del proyecto',okLabel:'Guardar'});
        if(!n||!n.trim())return;
        try{
         const up=await api.renameProject(id,n.trim());
         setData((d:any)=>({...d,project:{...d.project,name:up.name}}));
-       }catch(e:any){alert(e.message);}
-      }}>✎</button>
+       }catch(e:any){notify({message:e.message||'No se pudo renombrar el proyecto.',kind:'error'});}
+      }}><Icon name="edit"/></button>
      <h1>{data.project.name}</h1>
      {/* 7D: indicador de permiso. Un lector ve el aviso y la interfaz se
          adapta; la seguridad la sigue aplicando el backend. */}
@@ -450,9 +452,9 @@ useEffect(()=>{saveRef.current=save;});
       <h2>Canciones</h2>
       <div className="newsong">
        <input value={newSong} onChange={e=>setNewSong(e.target.value)} placeholder="Nombre de la nueva canción"
-        onKeyDown={e=>{if(e.key==='Enter'&&newSong.trim())api.createSong(id,newSong.trim()).then(()=>{setNewSong('');reloadSongs(id);}).catch(err=>alert(err.message));}}/>
+        onKeyDown={e=>{if(e.key==='Enter'&&newSong.trim())api.createSong(id,newSong.trim()).then(()=>{setNewSong('');reloadSongs(id);}).catch(err=>notify({message:err.message||'No se pudo crear la canción.',kind:'error'}));}}/>
        <button className="primary" disabled={!newSong.trim()} onClick={()=>{
-        api.createSong(id,newSong.trim()).then(()=>{setNewSong('');reloadSongs(id);}).catch(e=>alert(e.message));
+        api.createSong(id,newSong.trim()).then(()=>{setNewSong('');reloadSongs(id);}).catch(e=>notify({message:e.message||'No se pudo crear la canción.',kind:'error'}));
        }}>+ Nueva canción</button>
       </div>
 
@@ -483,12 +485,12 @@ useEffect(()=>{saveRef.current=save;});
             {comps.length>0?'Abrir editor':'+ Crear composición'}
            </button>
            <button title="Renombrar canción" onClick={async()=>{
-            const n=window.prompt('Nuevo nombre de la canción:',s.name);
-            if(n&&n.trim())try{await api.renameSong(s.id,n.trim());reloadSongs(id);}catch(e:any){alert(e.message);}
-           }}>✎</button>
+            const n=await confirmar.prompt({title:'Renombrar canción',message:'Escribe el nuevo nombre de la canción.',defaultValue:s.name,placeholder:'Nombre de la canción',okLabel:'Guardar'});
+            if(n&&n.trim())try{await api.renameSong(s.id,n.trim());reloadSongs(id);}catch(e:any){notify({message:e.message||'No se pudo renombrar la canción.',kind:'error'});}
+           }}><Icon name="edit"/></button>
            <button className="danger" title="Eliminar canción" onClick={async()=>{
             if(!(await confirmar.show({title:'Eliminar la canción',message:`¿Eliminar la canción "${s.name}" y sus asignaciones?`,destructive:true})))return;
-            try{await api.deleteSong(s.id);reloadSongs(id);}catch(e:any){alert(e.message);}
+            try{await api.deleteSong(s.id);reloadSongs(id);}catch(e:any){notify({message:e.message||'No se pudo eliminar la canción.',kind:'error'});}
            }}>✕</button>
           </div>
          </div>
@@ -567,7 +569,7 @@ useEffect(()=>{saveRef.current=save;});
       <span className="status-badge saved">Guardado ✓</span>
      )}
      {saveStatus==='error'&&(
-      <span className="status-badge error">Error al guardar ⚠️</span>
+      <span className="status-badge error"><Icon name="warning"/> Error al guardar</span>
      )}
      {saveStatus==='idle'&&isDirty&&(
       <span className="status-badge dirty" title="Hay cambios sin guardar">Cambios sin guardar ●</span>

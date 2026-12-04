@@ -6,6 +6,7 @@ import {slotCenter,slotRect,PERSON_W,PERSON_H,minMarimbaWidth,minMarimbaHeight} 
 import {compatiblePosition,PERSON_MIN_SCALE,PERSON_MAX_SCALE} from '../store/composition';
 import {api} from '../lib/api';
 import {useConfirm} from '../hooks/useConfirm';
+import Icon from './Icon';
 import NoteEditor from './NoteEditor';
 import {isReadOnly} from '../store/composition';
 
@@ -51,6 +52,7 @@ export default function Inspector({detectedPositions,drawerOpen,onDrawerToggle,w
  // 7L: confirmación accesible. Se instancia AQUÍ, antes de cualquier retorno
  // temprano, porque las reglas de hooks no admiten nada condicional.
  const confirmar=useConfirm();
+ const notify=confirmar.notify;
  const inspectorCls=drawer?(`inspector drawer ${drawerOpen?'open':'closed'}`):'inspector';
 
  const e=elements.find(x=>x.id===selectedId)||null;
@@ -89,7 +91,7 @@ export default function Inspector({detectedPositions,drawerOpen,onDrawerToggle,w
       <h3>Puesto seleccionado</h3>
       <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>{selectSlot(null);onDrawerToggle?.(false);}}>✕</button>
      </div>
-     <p className="hint"><strong>{sm.name}</strong> · puesto físico p{si}{sLocked?' 🔒':''}</p>
+     <p className="hint"><strong>{sm.name}</strong> · puesto físico p{si}{sLocked&&<Icon name="lock"/>}</p>
      {/* 7B.1: anotaciones del PUESTO fisico. */}
      <NoteEditor readOnly={ro} elementId={sm.id} positionId={sm.positions[si].id}
       label={`${sm.name} · p${si} (${sm.positions[si].type})`}/>
@@ -156,13 +158,21 @@ if(e&&e.type==='marimba'){
    remove(m.id);
   };
 
+  const eliminarPosicion=async(positionId:string)=>{
+   const target=m.positions.find(x=>x.id===positionId);
+   if(target?.personId!=null){
+    const who=elements.find((x):x is PersonElement=>x.type==='person'&&x.personId===target.personId);
+    if(who&&!await confirmar.show({title:'Eliminar puesto ocupado',message:`${who.name} ocupa este puesto. Se liberará la persona y se eliminará el puesto de esta composición.`,okLabel:'Eliminar puesto',destructive:true}))return;
+   }
+   removePosition(m.id,positionId);
+  };
   return (
    <aside className={inspectorCls} style={inspStyle}>
     <div className="inspector-header">
-     <h3>Marimba seleccionada {isLocked?'🔒':''}</h3>
+     <h3>Marimba seleccionada {isLocked&&<Icon name="lock"/>}</h3>
      <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}>✕</button>
      <button className={`lock-btn ${isLocked?'locked':''}`} onClick={()=>toggleLock(m.id)}>
-      {isLocked?'🔒 Bloqueada (Desbloquear)':'🔓 Desbloqueada (Bloquear)'}
+      {isLocked?<><Icon name="lock"/> Bloqueada (Desbloquear)</>:<><Icon name="unlock"/> Desbloqueada (Bloquear)</>}
      </button>
     </div>
     {/* 7B.1: anotaciones de la MARIMBA. */}
@@ -229,7 +239,7 @@ if(e&&e.type==='marimba'){
       <button title="Subir posición" aria-label={`Subir la posición p${i} (${p.type})`} disabled={isLocked||i===0} onClick={()=>movePosition(m.id,p.id,-1)}>↑</button>
       <button title="Bajar posición" aria-label={`Bajar la posición p${i} (${p.type})`} disabled={isLocked||i===m.positions.length-1} onClick={()=>movePosition(m.id,p.id,1)}>↓</button>
       {p.personId!=null&&(()=>{const who=elements.find((x):x is PersonElement=>x.type==='person'&&x.personId===p.personId);if(!who)return null;const cc=slotCenter(m,i);const rr=slotRect(m,i);return <button className="mini" aria-label={`Quitar a ${who.name} del puesto p${i}`} title={`Quitar a ${who.name} del puesto (la persona no se elimina)`} disabled={isLocked} onClick={()=>unassign(who.id,{x:cc.x-rr.width/2,y:cc.y-rr.height/2})}>⏏</button>;})()}
-      <button className="mini danger" aria-label={`Eliminar la posición p${i} (${p.type})`} title="Eliminar posición" disabled={isLocked} onClick={()=>{if(p.personId!=null){const who=elements.find((x):x is PersonElement=>x.type==='person'&&x.personId===p.personId);if(who&&!window.confirm(`Esta posición está ocupada por ${who.name}. ¿Quitarla y eliminar el puesto?`))return;}removePosition(m.id,p.id);}}>✕</button>
+      <button className="mini danger" aria-label={`Eliminar la posición p${i} (${p.type})`} title="Eliminar posición" disabled={isLocked} onClick={()=>void eliminarPosicion(p.id)}>✕</button>
      </div>
     ))}
 
@@ -253,14 +263,18 @@ if(e&&e.type==='marimba'){
   const idx=m?m.positions.findIndex(x=>x.id===p.marimbaPositionId):-1;
   const pos=m&&idx>=0?m.positions[idx]:null;
  const free=!m||idx<0;
+ const eliminarPersona=async()=>{
+  if(m&&pos){const ok=await confirmar.show({title:'Eliminar persona del lienzo',message:`${p.name} está asignada a ${m.name} (${pos.type}). Se eliminará de esta composición y el puesto quedará libre.`,okLabel:'Eliminar persona',destructive:true});if(!ok)return;}
+  remove(p.id);
+ };
 
   return (
    <aside className={inspectorCls} style={inspStyle}>
     <div className="inspector-header">
-     <h3>Persona seleccionada {isLocked?'🔒':''}</h3>
+     <h3>Persona seleccionada {isLocked&&<Icon name="lock"/>}</h3>
      <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}>✕</button>
      <button className={`lock-btn ${isLocked?'locked':''}`} onClick={()=>toggleLock(p.id)}>
-      {isLocked?'🔒 Bloqueada (Desbloquear)':'🔓 Desbloqueada (Bloquear)'}
+      {isLocked?<><Icon name="lock"/> Bloqueada (Desbloquear)</>:<><Icon name="unlock"/> Desbloqueada (Bloquear)</>}
      </button>
     </div>
     {/* 7B.1: anotaciones de la PERSONA. */}
@@ -276,11 +290,11 @@ if(e&&e.type==='marimba'){
       try{
        await api.renamePerson(p.personId,n);
        if(!renamePerson(p.id,n)){
-       alert('El nombre se guardó en el catálogo, pero el elemento está bloqueado: el lienzo no se actualizó.');
+       notify({message:'El nombre se guardó en el catálogo, pero el elemento está bloqueado: el lienzo no se actualizó.',kind:'error'});
        ev.target.value=p.name;
       }
       }catch(e:any){
-       alert('No se pudo guardar el nombre: '+(e.message||e));
+       notify({message:'No se pudo guardar el nombre: '+(e.message||e),kind:'error'});
        ev.target.value=p.name;
       }
      }}/>
@@ -318,10 +332,7 @@ if(e&&e.type==='marimba'){
 
     {m&&pos&&<button disabled={isLocked} onClick={()=>{const r=slotRect(m,idx);unassign(p.id,{x:p.x-r.width/2,y:p.y-r.height/2});}}>Quitar del puesto</button>}
     <p className="hint">Asignar, liberar y cambiar el puesto modifican solo esta composición: un paso de Ctrl+Z cada uno.</p>
-    <button className="danger" disabled={isLocked} onClick={()=>{
-     if(m&&pos&&!window.confirm(`${p.name} está asignada a ${m.name} (${pos.type}). ¿Eliminar la persona del lienzo? El puesto quedará libre.`))return;
-     remove(p.id);
-    }}>
+    <button className="danger" disabled={isLocked} onClick={()=>void eliminarPersona()}>
      {isLocked?'Desbloquea para eliminar':'Eliminar del lienzo'}
     </button>
    </aside>

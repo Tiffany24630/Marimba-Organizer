@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {api} from '../lib/api';
 import {useComposition,isReadOnly} from '../store/composition';
 import type {MarimbaElement} from '../types';
+import Icon from './Icon';
 
 export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string,positions:string[])=>void}){
  const elements=useComposition(s=>s.elements);
@@ -74,7 +75,7 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
       })}
      </div>
     )}
-    {marimbas.length>0&&<p className="hint">Toca un puesto para seleccionarlo y ver sus propiedades en el inspector. 🔓/🔒 bloquea la marimba completa.</p>}
+    {marimbas.length>0&&<p className="hint">Toca un puesto para seleccionarlo y ver sus propiedades en el inspector. <Icon name="unlock"/>/<Icon name="lock"/> bloquea la marimba completa.</p>}
    </div>
    <div className="pp-group">
     <h3>Plantillas</h3>

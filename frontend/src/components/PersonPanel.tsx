@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {api} from '../lib/api';
 import {useComposition, elementLocked} from '../store/composition';
 import {useConfirm} from '../hooks/useConfirm';
+import Icon from './Icon';
 import type {MarimbaElement,PersonElement} from '../types';
 
 export const DRAG_PERSON_MIME='application/x-marimba-person';
@@ -10,6 +11,7 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
  const elements=useComposition(s=>s.elements);
  // 7L: confirmación accesible.
  const confirmar=useConfirm();
+ const notify=confirmar.notify;
  const selectedId=useComposition(s=>s.selectedId);
  const selectedSlot=useComposition(s=>s.selectedSlot);
  const focus=useComposition(s=>s.focus);
@@ -49,14 +51,14 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
    const created=await api.createPerson(n,projectId??undefined);
    createPersonElement({personId:created.id,name:created.name,positionType:nPos.trim()||'Primera'});
    setNName('');setAdding(false);
-  }catch(e:any){alert(e.message||'No se pudo crear la persona');}
+  }catch(e:any){notify({message:e.message||'No se pudo crear la persona',kind:'error'});}
   finally{setBusy(false);}
  };
  // COMPOSITION-ONLY: drops the visual representation, one undo step, NO api call, so
  // neither the catalog nor any historical assignment is touched.
  const removeFromCompositionOnly=async(x:{p:PersonElement;where:string|null})=>{
   if(elementLocked(elements,x.p.id)){
-   alert('El elemento está bloqueado. Desbloquéalo para quitarlo.');
+   notify({message:'El elemento está bloqueado. Desbloquéalo para quitarlo.',kind:'error'});
    return;
   }
   const quitarTitulo=`Quitar a ${x.p.name} de esta composicion`;
@@ -70,11 +72,11 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
  // project only. Explicit, confirmed and deliberately NOT part of the undo history.
  const removeFromProject=async(x:{p:PersonElement;where:string|null})=>{
   if(elementLocked(elements,x.p.id)){
-   alert('El elemento está bloqueado. Desbloquéalo para quitarla.');
+   notify({message:'El elemento está bloqueado. Desbloquéalo para quitarla.',kind:'error'});
    return;
   }
   if(projectId==null){
-   alert('Abre un proyecto para poder quitar personas del proyecto.');
+   notify({message:'Abre un proyecto para poder quitar personas del proyecto.',kind:'error'});
    return;
   }
   const msg=`${x.p.name} será retirada de ESTE proyecto.\n\n`
@@ -91,15 +93,15 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
    await api.removePersonFromProject(x.p.personId,projectId,'project');
    removePersonFromProject(x.p.id);
    onDeleted?.(x.p.personId);
-  }catch(e:any){alert(e.message||'No se pudo quitar la persona del proyecto');}
+  }catch(e:any){notify({message:e.message||'No se pudo quitar la persona del proyecto',kind:'error'});}
  };
  const assignToSelectedSlot=(x:{p:PersonElement;where:string|null})=>{
   if(!selectedSlot){
-   alert('Primero toca un puesto de la marimba en el lienzo y después pulsa «Asignar».');
+   notify({message:'Primero toca un puesto de la marimba en el lienzo y después pulsa «Asignar».',kind:'error'});
    return;
   }
   if(elementLocked(elements,x.p.id)){
-   alert('El elemento está bloqueado. Desbloquéalo para asignarlo.');
+   notify({message:'El elemento está bloqueado. Desbloquéalo para asignarlo.',kind:'error'});
    return;
   }
   assign(x.p.id,selectedSlot.marimbaId,selectedSlot.positionId);
@@ -117,7 +119,7 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
     title={locked?'Bloqueada: desbloquéala para arrastrarla o asignarla':`${x.p.name} — arrastra al lienzo para asignar`}>
     <button className="pp-main" onClick={()=>focus(x.p.id)}
      title={locked?'Elemento bloqueado':x.where?`Asignada a ${x.where} — clic para localizar y seleccionar`:'Sin asignar — clic para seleccionar, o arrastra al lienzo'}>
-     <b>{x.p.locked?'🔒 ':''}{x.p.name}</b>
+     <b>{x.p.locked&&<Icon name="lock"/>}{x.p.name}</b>
      <small>{x.where?x.where:`Libre · ${x.p.positionType}`}</small>
     </button>
     {/* 7X: botones de icono. El `title` NO basta: con contenido, el contenido gana
@@ -132,12 +134,12 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
      aria-label={locked?`${x.p.name} está bloqueada`
       :`Quitar a ${x.p.name} de esta composición`}
      title={locked?'Bloqueada: desbloquéala para quitarla':`Quitar a ${x.p.name} de esta composición`}
-     onClick={()=>removeFromCompositionOnly(x)}>🗑</button>
+     onClick={()=>removeFromCompositionOnly(x)}><Icon name="trash"/></button>
     <button className="pp-del proj" disabled={locked}
      aria-label={locked?`${x.p.name} está bloqueada`
       :`Quitar a ${x.p.name} del proyecto y eliminar sus asignaciones en este proyecto`}
      title={locked?'Bloqueada: desbloquéala para quitarla':`Quitar a ${x.p.name} del proyecto (elimina sus asignaciones en este proyecto)`}
-     onClick={()=>removeFromProject(x)}>⛔</button>
+     onClick={()=>removeFromProject(x)}><Icon name="close"/></button>
    </div>
   );
  };
@@ -162,7 +164,7 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
      ?<>Puesto seleccionado: <strong>{slotLabel}</strong>. Pulsa <b>◎</b> en una persona para asignarla o reemplazarla.</>
      :<>Clic para seleccionar · arrastra al lienzo para asignar · con el dedo: toca un puesto y luego <b>◎</b>.</>}
    </p>
-   <p className="hint">🗑 quita solo de esta composición (se deshace con Ctrl+Z) · ⛔ quita del proyecto (borra sus asignaciones y no se deshace).</p>
+   <p className="hint"><Icon name="trash"/> quita solo de esta composición (se deshace con Ctrl+Z) · quita del proyecto (borra sus asignaciones y no se deshace).</p>
    {persons.length===0&&<p className="hint">Aún no hay personas en el lienzo. Usa «＋ Persona» o personas de la pieza.</p>}
    {persons.length>0&&filtered.length===0&&<p className="hint">Sin coincidencias.</p>}
    <div className="pp-group">

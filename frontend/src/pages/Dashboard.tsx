@@ -4,6 +4,7 @@ import {filterProjects} from '../lib/search';
 import ImportPanel from '../components/ImportPanel';
 import PublicLinksList from '../components/PublicLinksList';
 import {useConfirm} from '../hooks/useConfirm';
+import Icon from '../components/Icon';
 import type {Template} from '../types';
 
 export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')=>void}){
@@ -28,7 +29,7 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
  useEffect(()=>{load()},[]);
 
  const rename=async(p:any)=>{
-  const n=window.prompt('Nuevo nombre del proyecto:',p.name);
+  const n=await confirmar.prompt({title:'Renombrar proyecto',message:'Escribe el nuevo nombre del proyecto.',defaultValue:p.name,placeholder:'Nombre del proyecto',okLabel:'Guardar'});
   if(n===null)return;
   const trimmed=n.trim();
   if(!trimmed){setMsg({kind:'err',text:'El nombre no puede estar vacío.'});return;}
@@ -121,10 +122,7 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
  };
 
  const removeTemplate=async(t:Template)=>{
-  const ok=window.confirm(
-   `¿Eliminar la plantilla "${t.name}"?\n\n`
-   +`Solo afecta a propuestas futuras. Las marimbas ya guardadas en composiciones\n`
-   +`son copias independientes y no se modifican.`);
+  const ok=await confirmar.show({title:'Eliminar plantilla',message:`La plantilla "${t.name}" solo afecta a propuestas futuras. Las marimbas ya guardadas no se modificarán.`,okLabel:'Eliminar plantilla',destructive:true});
   if(!ok)return;
   setBusy(-t.id);
   try{
@@ -232,10 +230,10 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
              el contenido gana y el nombre quedaba en "✎" / "🗑". */}
           <button title={`Renombrar el proyecto ${p.name}`}
            aria-label={`Renombrar el proyecto ${p.name}`} disabled={busy===p.id}
-           onClick={()=>rename(p)}>✎</button>
+           onClick={()=>rename(p)}><Icon name="edit"/></button>
           <button className="danger" title={`Eliminar el proyecto ${p.name}`}
            aria-label={`Eliminar el proyecto ${p.name}`} disabled={busy===p.id}
-           onClick={()=>remove(p)}>🗑</button>
+           onClick={()=>remove(p)}><Icon name="trash"/></button>
          </div>
         </div>
        ))}
@@ -293,9 +291,9 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
          <div className="tpl-acts">
           {/* 7X: mismo defecto que en los botones de proyecto. */}
           <button title={`Editar ${t.name}`} aria-label={`Editar la plantilla ${t.name}`} disabled={busy===-t.id}
-           onClick={()=>openEditor(t)}>✎</button>
+           onClick={()=>openEditor(t)}><Icon name="edit"/></button>
           <button className="danger" title={`Eliminar la plantilla ${t.name}`} aria-label={`Eliminar la plantilla ${t.name}`} disabled={busy===-t.id}
-           onClick={()=>removeTemplate(t)}>🗑</button>
+           onClick={()=>removeTemplate(t)}><Icon name="trash"/></button>
          </div>
         </div>
         <small className="hint">{t.description||'Sin descripción'}</small>
