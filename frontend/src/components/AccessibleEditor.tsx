@@ -30,6 +30,7 @@ export default function AccessibleEditor({readOnly}:{readOnly:boolean}) {
   const assign=useComposition(s=>s.assign);
   const unassign=useComposition(s=>s.unassign);
   const update=useComposition(s=>s.update);
+  const addCustomMarimba=useComposition(s=>s.addCustomMarimba);
   const select=useComposition(s=>s.select);
   const undo=useComposition(s=>s.undo);
   const redo=useComposition(s=>s.redo);
@@ -139,6 +140,7 @@ export default function AccessibleEditor({readOnly}:{readOnly:boolean}) {
        pestana «Marimbas»; cuando exista, aqui podras asignar y retirar personas
        sin usar el raton.
       </p>
+      <button className="primary" disabled={readOnly} onClick={()=>{addCustomMarimba();setMensaje('Se agrego una marimba personalizada.');}}>Agregar marimba personalizada</button>
      </section>
     );
   }

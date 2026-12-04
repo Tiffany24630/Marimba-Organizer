@@ -11,6 +11,7 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
  const [templates,setTemplates]=useState<Template[]>([]);
  const [msg,setMsg]=useState<{kind:'ok'|'err';text:string}|null>(null);
  const [busy,setBusy]=useState<number|null>(null);
+ const [loading,setLoading]=useState(true);
  // 7L: confirmacion accesible en lugar de `window.confirm`.
  const confirmar=useConfirm();
  // 7B.2: consulta del buscador. Se filtra en memoria, sin recargar la pagina.
@@ -18,9 +19,11 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
  // 9I: el listado AGREGADO de enlaces publicos se carga solo al abrirlo.
  const [verEnlaces,setVerEnlaces]=useState(false);
  const shown=filterProjects(projects,query);
- const load=()=>{
-  api.projects().then(setProjects).catch(e=>alert(e.message));
-  api.templates().then(setTemplates).catch(()=>{});
+ const load=async()=>{
+  setLoading(true);
+  try{const [projectRows,templateRows]=await Promise.all([api.projects(),api.templates()]);setProjects(projectRows);setTemplates(templateRows);}
+  catch(e:any){setMsg({kind:'err',text:String(e.message||e)});}
+  finally{setLoading(false);}
  };
  useEffect(()=>{load()},[]);
 
@@ -208,7 +211,9 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
        {shown.length} de {projects.length} trabajo{shown.length===1?'':'s'} coinciden con «{query.trim()}».
       </p>
      )}
-     {projects.length===0
+     {loading
+      ?<DashboardSkeleton/>
+      :projects.length===0
       ?<p className="hint">Aún no hay trabajos guardados.</p>
       :shown.length===0
       ?<p className="hint empty-search">
@@ -323,4 +328,11 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
    </section>
   </main>
  );
+}
+
+function DashboardSkeleton(){
+ return <div className="dashboard-skeleton" aria-label="Cargando trabajos">
+  <div className="skeleton-line wide"/><div className="skeleton-line medium"/>
+  {[1,2,3].map(i=><div className="skeleton-project" key={i}><div className="skeleton-dot"/><div><div className="skeleton-line"/><div className="skeleton-line short"/></div></div>)}
+ </div>;
 }

@@ -11,7 +11,7 @@ import {parsePublicPath,parsePublicFormPath} from './lib/publicLink';
 import './styles.css';
 
 export type Session={id:number;name:string;email:string;role:string;active:boolean;must_change_password:boolean};
-type View='app'|'admin';
+type View='app'|'admin'|'profile';
 
 /**
  * Fase 7C - puerta de entrada de la aplicacion.
@@ -63,31 +63,40 @@ export default function App(){
   setUser(null);setProject(undefined);setProjectStart(undefined);
  };
 
- if(view==='admin'&&user.role==='admin'){
-  return <AdminScreen onBack={()=>setView('app')}/>;
- }
-
  const barra=(
   // 7K: era un `<div>` y axe marcaba su contenido como fuera de cualquier
   // región (`region`). `<header>` en este nivel ES la región `banner`, que es
   // exactamente lo que es: la cabecera de la aplicación.
-  <header className="session-bar">
+  <aside className="session-bar" aria-label="Navegación principal">
+   <div className="nav-brand"><span className="nav-brand-mark">M</span><span>Marimba Organizer</span></div>
+   <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}>⌂ Dashboard</button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}>◯ Perfil</button></nav>
    <span>{user.name} · {user.role}</span>
    {user.role==='admin'&&(
     <button onClick={()=>setView('admin')}>Administración</button>
    )}
    <button onClick={salir}>Cerrar sesión</button>
-  </header>
+  </aside>
  );
 
  return (
-  <ConfirmProvider>
-   {barra}
-   {project
+  <ConfirmProvider><div className="app-shell">
+   {barra}<div className="app-content">
+   {view==='admin'&&user.role==='admin'
+    ?<AdminScreen onBack={()=>setView('app')}/>
+    :view==='profile'
+    ?<ProfileScreen user={user} onBack={()=>setView('app')} onAdmin={()=>setView('admin')} onLogout={salir}/>
+    :project
     ?<Project id={project} initialMode={projectStart} onBack={()=>{setProject(undefined);setProjectStart(undefined);}}/>
     :<Dashboard open={(id,mode)=>{setProject(id);setProjectStart(mode);}}/>}
-  </ConfirmProvider>
+  </div></div></ConfirmProvider>
  );
+}
+
+function ProfileScreen({user,onBack,onAdmin,onLogout}:{user:Session;onBack:()=>void;onAdmin:()=>void;onLogout:()=>void}){
+ return <main className="profile-page page"><div className="profile-head"><div><span className="eyebrow">Cuenta</span><h1>Perfil</h1></div><button onClick={onBack}>Volver al dashboard</button></div>
+  <section className="card profile-card"><div className="profile-avatar">{user.name.slice(0,1).toUpperCase()}</div><div><h2>{user.name}</h2><p className="hint">{user.email}</p><span className="profile-role">{user.role}</span></div></section>
+  <section className="card profile-actions"><h2>Acciones de cuenta</h2><p className="hint">Administra tu sesión y las opciones disponibles para tu cuenta.</p><div className="profile-action-row">{user.role==='admin'&&<button className="primary" onClick={onAdmin}>Administración</button>}<button className="danger" onClick={onLogout}>Cerrar sesión</button></div></section>
+ </main>;
 }
 
 function LoadingScreen(){
@@ -95,11 +104,11 @@ function LoadingScreen(){
  useEffect(()=>{const timer=window.setTimeout(()=>setSlow(true),5000);return()=>window.clearTimeout(timer)},[]);
  return <main className="loading-screen"><section className="loading-card">
   <div className="loading-mark">♪</div><h1>Marimba Organizer</h1>
-  <p>Estamos preparando tu espacio de trabajo…</p>
+  <p>Cargando Marimba Organizer…</p>
   <div className="loading-track" aria-label="Cargando"><span/></div>
   <div className="loading-steps"><span className="done">✓ Sesión segura</span><span className={slow?'active':''}>{slow?'Despertando servidor':'Cargando datos'}</span><span>Tu tablero</span></div>
   <p className="loading-status">{slow?'El servidor esta despertando. Casi listo...':'Conectando con tu espacio de trabajo'}</p>
-  <small>El servidor puede tardar unos segundos en despertar.</small>
+  <small>Conectando con tu sesión y tus proyectos.</small>
  </section></main>;
 }
 
