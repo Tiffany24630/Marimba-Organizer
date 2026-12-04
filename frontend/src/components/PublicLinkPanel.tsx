@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {api} from '../lib/api';
 import {publicUrl,toExpiresAt} from '../lib/publicLink';
+import {useConfirm} from '../hooks/useConfirm';
 
 type Estado={active:boolean;created_at:string|null;revoked_at:string|null;expires_at:string|null;expired?:boolean};
 
@@ -26,6 +27,7 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
  const [msg,setMsg]=useState<{kind:'ok'|'err';text:string}|null>(null);
  const [busy,setBusy]=useState(false);
  const [expira,setExpira]=useState('');
+ const confirmar=useConfirm();
 
  useEffect(()=>{
   let vivo=true;
@@ -59,10 +61,9 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
   setCopiado(false);
  });
 
- const revocar=()=>{
-  if(!window.confirm(
-   '¿Revocar el enlace publico? La URL actual dejara de funcionar de inmediato.'
-  ))return;
+ const revocar=async()=>{
+  const ok=await confirmar.show({title:'Revocar enlace público',message:'La URL dejará de funcionar de inmediato.',okLabel:'Revocar enlace',destructive:true});
+  if(!ok)return;
   void run(async()=>{
    const r=await api.revokePublicLink(compositionId);
    setToken(null);

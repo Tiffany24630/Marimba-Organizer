@@ -549,6 +549,7 @@
  body{background:#fff}
  /* Se oculta TODO lo que no es la vista: navegacion, barra, botones,
     inspector, lienzo y el resto del editor. */
+ .session-bar,.app-content>.session-bar,.no-print{display:none!important}.app-content{margin:0!important;min-height:0!important}
  .topbar,.sidebar,.inspector,.canvas-panel,.rh-toolbar,.auth-card,.modal,
  .confirm-backdrop,.vh-actions{display:none!important}
  .rehearsal{position:static;max-width:none;margin:0;padding:0;font-size:11pt;

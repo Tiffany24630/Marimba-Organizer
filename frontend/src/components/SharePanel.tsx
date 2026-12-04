@@ -1,5 +1,6 @@
 import {useState,useEffect} from 'react';
 import {api} from '../lib/api';
+import {useConfirm} from '../hooks/useConfirm';
 
 export type Collaborator={user_id:number;name:string;email:string;
  role:'owner'|'editor'|'reader';created_at:string|null};
@@ -21,6 +22,7 @@ export default function SharePanel({projectId,onChanged}:{
  const [role,setRole]=useState<'editor'|'reader'>('editor');
  const [msg,setMsg]=useState<{kind:'ok'|'err';text:string}|null>(null);
  const [busy,setBusy]=useState(false);
+ const confirmar=useConfirm();
 
  const load=async()=>{
   try{setList(await api.collaborators(projectId));setMsg(null);}
@@ -62,8 +64,9 @@ export default function SharePanel({projectId,onChanged}:{
   void run(async()=>{await api.changeCollaboratorRole(projectId,c.user_id,nuevo);});
  };
 
- const quitar=(c:Collaborator)=>{
-  if(!window.confirm(`¿Quitar el acceso de ${c.email}?`))return;
+ const quitar=async(c:Collaborator)=>{
+  const ok=await confirmar.show({title:'Revocar acceso',message:`${c.email} ya no podrá abrir ni editar este proyecto con su cuenta.`,okLabel:'Revocar acceso',destructive:true});
+  if(!ok)return;
   void run(async()=>{await api.removeCollaborator(projectId,c.user_id);});
  };
 
