@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {api} from '../lib/api';
+import Icon from './Icon';
 
 type DistA={person_id:number;name:string;musical_position:string;marimba_name:string;marimba_position_id:string;same_position:boolean;same_marimba:boolean;same_physical_slot:boolean;is_position_change:boolean;is_marimba_change:boolean;is_physical_slot_change:boolean;reason:string};
 type DistBody={song_id:number;song_name:string;previous_song:string|null;marimbas_available:string[];capacity:Record<string,number>;assignments:DistA[];unfulfilled_requirements:{position:string;required:number;available:number;missing:number}[];warnings:string[]};
@@ -54,7 +55,7 @@ export default function DistributionPanel({songId,songName,onApplied}:{songId:nu
         <strong>{a.name}</strong><small>{a.musical_position} → {a.marimba_name} → {a.marimba_position_id}</small>
         <small className="reason">
          {a.same_position&&'✓ Mantiene posición '}{a.same_marimba&&'✓ Mantiene marimba '}{a.same_physical_slot&&'✓ Mantiene puesto '}
-         {a.is_position_change&&'⚠ Cambia posición '}{a.is_marimba_change&&'⚠ Cambia marimba '}{a.is_physical_slot_change&&'⚠ Cambia puesto físico '}
+         {a.is_position_change&&<><Icon name="warning"/> Cambia posición </>}{a.is_marimba_change&&<><Icon name="warning"/> Cambia marimba </>}{a.is_physical_slot_change&&<><Icon name="warning"/> Cambia puesto físico </>}
         </small>
         <small className="reason">{a.reason}</small>
        </div>))}

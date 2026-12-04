@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {api} from '../lib/api';
+import Icon from './Icon';
 
 type Assignment={person:string;position:string;mark:string};
 type Song={name:string;assignments:Assignment[]};
@@ -133,7 +134,7 @@ export default function ImportPanel({onDone,projects,projectId,existingSongNames
   <input type="file" aria-label="Archivo Excel de canciones (xlsx, xlsm o xls)"
    accept=".xlsx,.xlsm,.xls" onChange={e=>{setFile(e.target.files?.[0]||null);setData(null);setError(null);setResult(null);}}/>
    <button onClick={run} disabled={!file||busy}>{busy?'Procesando…':'Analizar'}</button>
-   {error&&<p className="import-error">⚠ {error}</p>}
+   {error&&<p className="import-error"><Icon name="warning"/> {error}</p>}
 
    {result&&(
     <div className="import-result">

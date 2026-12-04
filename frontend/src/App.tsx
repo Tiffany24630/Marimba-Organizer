@@ -1,14 +1,15 @@
-import {useCallback,useEffect,useState} from 'react';
-import Dashboard from './pages/Dashboard';
-import Project from './pages/Project';
-import PublicComposition from './pages/PublicComposition';
-import PublicAssignmentForm from './pages/PublicAssignmentForm';
+import {lazy,Suspense,useCallback,useEffect,useState} from 'react';
 import ConfirmProvider from './components/ConfirmModal';
-import AuthScreen from './components/AuthScreen';
-import AdminScreen from './components/AdminScreen';
 import {api} from './lib/api';
 import {parsePublicPath,parsePublicFormPath} from './lib/publicLink';
 import './styles.css';
+
+const Dashboard=lazy(()=>import('./pages/Dashboard'));
+const Project=lazy(()=>import('./pages/Project'));
+const PublicComposition=lazy(()=>import('./pages/PublicComposition'));
+const PublicAssignmentForm=lazy(()=>import('./pages/PublicAssignmentForm'));
+const AuthScreen=lazy(()=>import('./components/AuthScreen'));
+const AdminScreen=lazy(()=>import('./components/AdminScreen'));
 
 export type Session={id:number;name:string;email:string;role:string;active:boolean;must_change_password:boolean};
 type View='app'|'admin'|'profile';
@@ -46,13 +47,13 @@ export default function App(){
  // `/public/compositions/<token>` renderiza la pagina de solo lectura y ya.
  // No hay enrutador en la app (la vista es estado); esto es toda la "ruta".
  const tokenPublico=parsePublicPath(window.location.pathname);
- if(tokenPublico)return <PublicComposition token={tokenPublico}/>;
+ if(tokenPublico)return <Suspense fallback={<LoadingScreen/>}><PublicComposition token={tokenPublico}/></Suspense>;
  const tokenFormulario=parsePublicFormPath(window.location.pathname);
- if(tokenFormulario)return <PublicAssignmentForm token={tokenFormulario}/>;
+ if(tokenFormulario)return <Suspense fallback={<LoadingScreen/>}><PublicAssignmentForm token={tokenFormulario}/></Suspense>;
 
  if(!ready)return <LoadingScreen/>;
 
- if(!user)return <AuthScreen onAuthenticated={()=>{void check();}}/>;
+ if(!user)return <Suspense fallback={<LoadingScreen/>}><AuthScreen onAuthenticated={()=>{void check();}}/></Suspense>;
 
  if(user.must_change_password){
   return <ForcedPasswordChange onDone={()=>{void check();}}/>;
@@ -81,13 +82,15 @@ export default function App(){
  return (
   <ConfirmProvider><div className="app-shell">
    {barra}<div className="app-content">
-   {view==='admin'&&user.role==='admin'
-    ?<AdminScreen onBack={()=>setView('app')}/>
-    :view==='profile'
-    ?<ProfileScreen user={user} onBack={()=>setView('app')} onAdmin={()=>setView('admin')} onLogout={salir}/>
-    :project
-    ?<Project id={project} initialMode={projectStart} onBack={()=>{setProject(undefined);setProjectStart(undefined);}}/>
-    :<Dashboard open={(id,mode)=>{setProject(id);setProjectStart(mode);}}/>}
+   <Suspense fallback={<LoadingScreen/>}>
+    {view==='admin'&&user.role==='admin'
+     ?<AdminScreen onBack={()=>setView('app')}/>
+     :view==='profile'
+     ?<ProfileScreen user={user} onBack={()=>setView('app')} onAdmin={()=>setView('admin')} onLogout={salir}/>
+     :project
+     ?<Project id={project} initialMode={projectStart} onBack={()=>{setProject(undefined);setProjectStart(undefined);}}/>
+     :<Dashboard open={(id,mode)=>{setProject(id);setProjectStart(mode);}}/>}
+   </Suspense>
   </div></div></ConfirmProvider>
  );
 }

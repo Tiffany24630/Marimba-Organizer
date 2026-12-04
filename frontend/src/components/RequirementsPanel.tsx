@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {api} from '../lib/api';
 import type {SongRequirements,RequirementStatus} from '../types';
+import Icon from './Icon';
 
 const ICON:Record<RequirementStatus,string>={covered:'✓',partial:'⚠',missing:'✕'};
 const TITLE:Record<RequirementStatus,string>={covered:'Cubierto',partial:'Parcial',missing:'Faltante'};
@@ -55,7 +56,7 @@ export default function RequirementsPanel({songId,compositionId,refreshKey,dirty
      ?<p className="hint warn">Sin composición para esta canción: abre o crea una composición para calcular la capacidad real de las marimbas.</p>
      :data.complete
       ?<p className="hint ok">✓ Capacidad suficiente</p>
-      :<p className="hint warn">⚠ Falta capacidad: {detalle}</p>}
+      :<p className="hint warn"><Icon name="warning"/> Falta capacidad: {detalle}</p>}
 
     {data.extra_capacity.length>0&&(
      <p className="hint">Puestos sin requisito en esta canción: {data.extra_capacity.map(x=>`${x.position_type} × ${x.available}`).join(', ')}.</p>)}

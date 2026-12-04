@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {api} from '../lib/api';
+import Icon from './Icon';
 
 type Proposal={person_id:number;name:string;position_type:string;marimba_name:string;marimba_position_index:number;reasons:string[];history:{last_position:string|null;last_marimba:string|null;last_song_name:string|null}|null};
 type ChangeItem={person_id:number;name:string;position_type:string;from_marimba:string|null;to_marimba:string;is_change:boolean;reason:string;reason_code:string};
@@ -57,7 +58,7 @@ export default function SuggestionsPanel({songId,songName,onApplied}:{songId:num
     :data.changes.filter(c=>!c.is_change&&c.from_marimba).map(c=><p key={c.person_id} className="hint ok">✓ {c.name} → {c.position_type} → {c.to_marimba}</p>)}
    {data.changes.filter(c=>c.is_change).length>0&&(<>
     <h3>Cambios de marimba</h3>
-    {data.changes.filter(c=>c.is_change).map(c=><p key={c.person_id} className="hint warn">⚠ {c.reason}</p>)}
+    {data.changes.filter(c=>c.is_change).map(c=><p key={c.person_id} className="hint warn"><Icon name="warning"/> {c.reason}</p>)}
    </>)}
    <h3>Marimbas propuestas (plantillas)</h3>
  {(data.marimba_plan||[]).length===0
@@ -74,7 +75,7 @@ export default function SuggestionsPanel({songId,songName,onApplied}:{songId:num
  )}
  {((data.unplaced||[]).length>0)&&(
     <p className="hint warn">
-     ⚠ Sin puesto compatible en las plantillas: {(data.unplaced||[]).map(u=>u.name).join(', ')}.
+     <Icon name="warning"/> Sin puesto compatible en las plantillas: {(data.unplaced||[]).map(u=>u.name).join(', ')}.
      Agregalos a una plantilla o acomodalos a mano en el lienzo.
     </p>
    )}
