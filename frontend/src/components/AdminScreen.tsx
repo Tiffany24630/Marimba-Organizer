@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {api} from '../lib/api';
+import {useConfirm} from '../hooks/useConfirm';
 
 export type AdminUser={id:number;name:string;email:string;role:string;
  active:boolean;must_change_password:boolean;created_at:string|null};
@@ -18,6 +19,7 @@ export default function AdminScreen({onBack}:{onBack:()=>void}){
  const [busy,setBusy]=useState(false);
  const [form,setForm]=useState({name:'',email:'',password:''});
  const [loaded,setLoaded]=useState(false);
+ const confirmar=useConfirm();
 
  const load=async(term:string=q)=>{
   setBusy(true);
@@ -60,7 +62,7 @@ export default function AdminScreen({onBack}:{onBack:()=>void}){
 
  const recuperar=async(u:AdminUser)=>{
   setMsg(null);
-  const newPassword=window.prompt(`Nueva contraseña temporal para ${u.email}`,'');
+  const newPassword=await confirmar.prompt({title:'Restablecer contraseña',message:`Escribe una contraseña temporal para ${u.email}. La persona deberá cambiarla al entrar.`,placeholder:'Contraseña temporal',okLabel:'Guardar'});
   if(newPassword===null)return;
   if(!newPassword){setMsg({kind:'err',text:'Debes escribir una contraseña temporal.'});return;}
   try{

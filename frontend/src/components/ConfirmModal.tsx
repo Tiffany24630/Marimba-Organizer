@@ -10,6 +10,8 @@ export interface ConfirmOptions{
  // ("Eliminar"), en lugar del genérico "Continuar".
  destructive?:boolean;
 }
+export interface PromptOptions{title:string;message:string;defaultValue?:string;placeholder?:string;okLabel?:string;cancelLabel?:string}
+export interface NoticeOptions{message:string;kind?:'ok'|'error'}
 
 interface ConfirmState{
  open:boolean;
@@ -25,6 +27,8 @@ interface ConfirmActionPayload{
 
 export const ConfirmCtx=createContext<{
  show:(opts:ConfirmOptions)=>Promise<boolean>;
+ prompt:(opts:PromptOptions)=>Promise<string|null>;
+ notify:(opts:NoticeOptions|string)=>void;
 } |null>(null);
 
 export const useConfirm=()=>{
@@ -35,6 +39,10 @@ export const useConfirm=()=>{
 
 export default function ConfirmProvider({children}:{children:React.ReactNode}){
  const [state,setState]=useState<ConfirmState|null>(null);
+ const [promptState,setPromptState]=useState<PromptOptions|null>(null);
+ const promptPending=useRef<((v:string|null)=>void)|null>(null);
+ const [promptValue,setPromptValue]=useState('');
+ const [notice,setNotice]=useState<NoticeOptions|null>(null);
  const pending=useRef<((v:boolean)=>void)|null>(null);
  const cardRef=useRef<HTMLDivElement|null>(null);
  const cancelRef=useRef<HTMLButtonElement|null>(null);
@@ -56,6 +64,11 @@ export default function ConfirmProvider({children}:{children:React.ReactNode}){
   pending.current=done;
   setState({open:true,options:opts,resolve:done});
  });
+ const prompt=(opts:PromptOptions)=>new Promise<string|null>(done=>{
+  promptPending.current?.(null);promptPending.current=done;setPromptValue(opts.defaultValue||'');setPromptState(opts);
+ });
+ const resolvePrompt=(value:string|null)=>{const callback=promptPending.current;promptPending.current=null;setPromptState(null);callback?.(value);};
+ const notify=(opts:NoticeOptions|string)=>{setNotice(typeof opts==='string'?{message:opts}:opts);window.setTimeout(()=>setNotice(null),4200);};
 
  // 7K - CICLO DE FOCO DEL DIÁLOGO.
  //
@@ -106,7 +119,7 @@ export default function ConfirmProvider({children}:{children:React.ReactNode}){
  },[state]);
 
  return (
-  <ConfirmCtx.Provider value={{show}}>
+  <ConfirmCtx.Provider value={{show,prompt,notify}}>
    {children}
    {state&&(
     <div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -125,6 +138,8 @@ export default function ConfirmProvider({children}:{children:React.ReactNode}){
      </div>
     </div>
    )}
+   {promptState&&<div className="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="prompt-title"><form className="confirm-card prompt-card" onSubmit={e=>{e.preventDefault();resolvePrompt(promptValue.trim()||null);}}><h3 id="prompt-title" className="confirm-title">{promptState.title}</h3><p className="confirm-message">{promptState.message}</p><input autoFocus value={promptValue} placeholder={promptState.placeholder} onChange={e=>setPromptValue(e.target.value)} /><div className="confirm-actions"><button type="button" className="secondary" onClick={()=>resolvePrompt(null)}>{promptState.cancelLabel||'Cancelar'}</button><button type="submit" className="primary" disabled={!promptValue.trim()}>{promptState.okLabel||'Aceptar'}</button></div></form></div>}
+   {notice&&<div className={`app-notice ${notice.kind==='error'?'error':'ok'}`} role="status">{notice.message}<button aria-label="Cerrar aviso" onClick={()=>setNotice(null)}>×</button></div>}
   </ConfirmCtx.Provider>
  );
 }

@@ -63,7 +63,7 @@ function MarimbaNode({m,selected,spacePressed}:{m:MarimbaElement;selected:boolea
     stroke={selected?'#22c55e':'#0f172a'} strokeWidth={selected?3:1}
     shadowColor={selected?'#22c55e':'transparent'} shadowBlur={selected?8:0} cornerRadius={12}/>
    <Text text={m.name} x={8} y={10} width={m.width-16} align="center" fontSize={17} fontStyle="bold" fill="#ffffff"/>
-   {m.locked&&<Text text="🔒" x={m.width-28} y={8} fontSize={14} fill="#f59e0b"/>}
+   {m.locked&&<Group x={m.width-28} y={7}><Rect x={2} y={6} width={12} height={10} cornerRadius={2} fill="#f59e0b"/><Rect x={5} y={1} width={6} height={8} cornerRadius={4} stroke="#f59e0b" strokeWidth={2}/></Group>}
    <Text text={`${m.positions.length} puesto${m.positions.length===1?'':'s'}${m.locked?' · Bloqueada':''}`} x={8} y={33} width={m.width-16} align="center" fontSize={10} fill="#9ca3af"/>
     {/* 7B.1: anotacion de la MARIMBA, en su propia franja bajo el contador, para
         no tapar los puestos. */}
@@ -165,7 +165,7 @@ function PersonNode({e,selected,spacePressed}:{e:PersonElement;selected:boolean;
    <Rect width={pw} height={ph} fill="#ffffff"
     stroke={selected?'#22c55e':'#111827'} strokeWidth={selected?3:1}
     shadowColor={selected?'#22c55e':'transparent'} shadowBlur={selected?8:0} cornerRadius={8}/>
-   {e.locked&&<Text text="🔒" x={pw-18} y={4} fontSize={10} fill="#f59e0b"/>}
+   {e.locked&&<Group x={pw-18} y={3}><Rect x={1} y={5} width={9} height={7} cornerRadius={1} fill="#f59e0b"/><Rect x={3} y={1} width={5} height={6} cornerRadius={3} stroke="#f59e0b" strokeWidth={1.5}/></Group>}
    <Text text={e.name} y={ph>40?7:3} width={pw} align="center" fontSize={fontSize} fontStyle="bold" fill="#111827"/>
    <Text text={e.positionType} y={ph>40?26:20} width={pw} align="center" fontSize={10} fill="#4b5563"/>
   </Group>
