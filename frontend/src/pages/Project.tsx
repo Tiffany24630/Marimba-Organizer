@@ -410,7 +410,11 @@ useEffect(()=>{saveRef.current=save;});
   }
  };
 
- if(!data)return <main className="page"><p>Cargando…</p></main>;
+ if(!data)return <main className="page project-loading" aria-live="polite">
+  <div className="project-loading-head"><div className="skeleton-line short"/><div className="skeleton-line wide"/><div className="skeleton-line medium"/></div>
+  <div className="project-loading-grid"><section className="card"><div className="skeleton-line wide"/><div className="skeleton-line"/><div className="skeleton-list"><i/><i/><i/><i/></div></section><section className="card"><div className="skeleton-line wide"/><div className="skeleton-line"/><div className="skeleton-list"><i/><i/><i/></div></section></div>
+  <p className="hint project-loading-label">Preparando canciones, formularios y composiciones…</p>
+ </main>;
 
  // ============ VISTA 1: CANCIONES DEL PROYECTO ============
  if(openSongId===null){

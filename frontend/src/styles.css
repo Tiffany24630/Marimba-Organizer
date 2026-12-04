@@ -591,6 +591,7 @@
 .link-box input{width:100%;font-size:12px;padding:6px;border:1px solid #d1d5db;
   border-radius:6px;background:#fff}
 .link-actions{display:flex;gap:8px;flex-wrap:wrap}
+.project-loading{max-width:1180px}.project-loading-head{display:flex;flex-direction:column;gap:11px;margin-bottom:26px}.project-loading-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.project-loading-grid .card{min-height:360px}.skeleton-list{display:flex;flex-direction:column;gap:14px;margin-top:28px}.skeleton-list i{display:block;height:58px;border-radius:12px;background:linear-gradient(90deg,#edf1ee 25%,#f8faf8 50%,#edf1ee 75%);background-size:200% 100%;animation:skeleton-pulse 1.8s ease-in-out infinite}.project-loading-label{margin-top:18px}@media(max-width:760px){.project-loading-grid{grid-template-columns:1fr}}
 /* En impresion la pagina publica es solo documento: ni banner ni barra. */
 @media print{
  .pub-banner,.link-panel{display:none!important}
