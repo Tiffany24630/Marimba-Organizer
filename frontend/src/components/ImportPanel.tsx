@@ -139,7 +139,7 @@ export default function ImportPanel({onDone,projects,projectId,existingSongNames
    {result&&(
     <div className="import-result">
      <h3>Importación completada</h3>
-     <p>✓ Se agregaron {result.added.length} pieza(s) a este proyecto.</p>
+     <p><Icon name="check"/> Se agregaron {result.added.length} pieza(s) a este proyecto.</p>
      {result.added.length>0&&<div className="chips">{result.added.map(s=><span className="chip" key={s}>{s}</span>)}</div>}
      {result.duplicate.length>0&&(
       <p className="hint warn">Estas piezas ya tenían una canción con el mismo nombre; se agregó una copia adicional: {result.duplicate.join(', ')}</p>
@@ -160,7 +160,7 @@ export default function ImportPanel({onDone,projects,projectId,existingSongNames
       </select>
      </label>)}
 
-    <p>✓ {data.sheets.length} hojas · {data.people.length} personas · {data.positions.length} posiciones · {totalAssignments} asignaciones · {data.stats?.valid_rows??0} filas válidas · {data.stats?.empty_rows??0} filas vacías</p>
+    <p><Icon name="check"/> {data.sheets.length} hojas · {data.people.length} personas · {data.positions.length} posiciones · {totalAssignments} asignaciones · {data.stats?.valid_rows??0} filas válidas · {data.stats?.empty_rows??0} filas vacías</p>
     <p className="hint">Posiciones detectadas: {data.positions.length?data.positions.join(', '):'ninguna'} · Marcas: {data.marks.join(', ')||'—'}</p>
 
     {yaExisten.length>0&&(

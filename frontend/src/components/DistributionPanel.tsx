@@ -54,7 +54,7 @@ export default function DistributionPanel({songId,songName,onApplied}:{songId:nu
        <div key={a.person_id} className="sugg-row">
         <strong>{a.name}</strong><small>{a.musical_position} → {a.marimba_name} → {a.marimba_position_id}</small>
         <small className="reason">
-         {a.same_position&&'✓ Mantiene posición '}{a.same_marimba&&'✓ Mantiene marimba '}{a.same_physical_slot&&'✓ Mantiene puesto '}
+         {a.same_position&&<><Icon name="check"/> Mantiene posición </>}{a.same_marimba&&<><Icon name="check"/> Mantiene marimba </>}{a.same_physical_slot&&<><Icon name="check"/> Mantiene puesto </>}
          {a.is_position_change&&<><Icon name="warning"/> Cambia posición </>}{a.is_marimba_change&&<><Icon name="warning"/> Cambia marimba </>}{a.is_physical_slot_change&&<><Icon name="warning"/> Cambia puesto físico </>}
         </small>
         <small className="reason">{a.reason}</small>

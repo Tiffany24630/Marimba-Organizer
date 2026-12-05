@@ -89,7 +89,7 @@ export default function Inspector({detectedPositions,drawerOpen,onDrawerToggle,w
      {datalist}
      <div className="inspector-header">
       <h3>Puesto seleccionado</h3>
-      <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>{selectSlot(null);onDrawerToggle?.(false);}}>✕</button>
+      <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>{selectSlot(null);onDrawerToggle?.(false);}}><Icon name="close"/></button>
      </div>
      <p className="hint"><strong>{sm.name}</strong> · puesto físico p{si}{sLocked&&<Icon name="lock"/>}</p>
      {/* 7B.1: anotaciones del PUESTO fisico. */}
@@ -170,7 +170,7 @@ if(e&&e.type==='marimba'){
    <aside className={inspectorCls} style={inspStyle}>
     <div className="inspector-header">
      <h3>Marimba seleccionada {isLocked&&<Icon name="lock"/>}</h3>
-     <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}>✕</button>
+     <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}><Icon name="close"/></button>
      <button className={`lock-btn ${isLocked?'locked':''}`} onClick={()=>toggleLock(m.id)}>
       {isLocked?<><Icon name="lock"/> Bloqueada (Desbloquear)</>:<><Icon name="unlock"/> Desbloqueada (Bloquear)</>}
      </button>
@@ -235,11 +235,11 @@ if(e&&e.type==='marimba'){
      <div className="pos-row" key={p.id}>
       <span className="pos-idx">p{i} →</span>
       <input list={listId} disabled={isLocked} value={p.type} onChange={ev=>setPositionType(m.id,p.id,ev.target.value)}/>
-      <span className="occ" title={p.personId?'Ocupado por persona':'Libre'}>{p.personId?'✓':'○'}</span>
+      <span className="occ" title={p.personId?'Ocupado por persona':'Libre'}>{p.personId?<Icon name="check"/>:'○'}</span>
       <button title="Subir posición" aria-label={`Subir la posición p${i} (${p.type})`} disabled={isLocked||i===0} onClick={()=>movePosition(m.id,p.id,-1)}>↑</button>
       <button title="Bajar posición" aria-label={`Bajar la posición p${i} (${p.type})`} disabled={isLocked||i===m.positions.length-1} onClick={()=>movePosition(m.id,p.id,1)}>↓</button>
       {p.personId!=null&&(()=>{const who=elements.find((x):x is PersonElement=>x.type==='person'&&x.personId===p.personId);if(!who)return null;const cc=slotCenter(m,i);const rr=slotRect(m,i);return <button className="mini" aria-label={`Quitar a ${who.name} del puesto p${i}`} title={`Quitar a ${who.name} del puesto (la persona no se elimina)`} disabled={isLocked} onClick={()=>unassign(who.id,{x:cc.x-rr.width/2,y:cc.y-rr.height/2})}>⏏</button>;})()}
-      <button className="mini danger" aria-label={`Eliminar la posición p${i} (${p.type})`} title="Eliminar posición" disabled={isLocked} onClick={()=>void eliminarPosicion(p.id)}>✕</button>
+      <button className="mini danger" aria-label={`Eliminar la posición p${i} (${p.type})`} title="Eliminar posición" disabled={isLocked} onClick={()=>void eliminarPosicion(p.id)}><Icon name="close"/></button>
      </div>
     ))}
 
@@ -272,7 +272,7 @@ if(e&&e.type==='marimba'){
    <aside className={inspectorCls} style={inspStyle}>
     <div className="inspector-header">
      <h3>Persona seleccionada {isLocked&&<Icon name="lock"/>}</h3>
-     <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}>✕</button>
+     <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}><Icon name="close"/></button>
      <button className={`lock-btn ${isLocked?'locked':''}`} onClick={()=>toggleLock(p.id)}>
       {isLocked?<><Icon name="lock"/> Bloqueada (Desbloquear)</>:<><Icon name="unlock"/> Desbloqueada (Bloquear)</>}
      </button>
@@ -343,7 +343,7 @@ if(e&&e.type==='marimba'){
   <aside className={inspectorCls} style={inspStyle}>
    <div className="inspector-header">
     <h3>Propiedades</h3>
-    <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}>✕</button>
+    <button className="drawer-close" aria-label="Cerrar inspector" title="Cerrar inspector" onClick={()=>onDrawerToggle?.(false)}><Icon name="close"/></button>
    </div>
    <p className="hint">Selecciona una marimba o persona en el lienzo para ver y editar sus propiedades.</p>
    <h4>Resumen</h4>

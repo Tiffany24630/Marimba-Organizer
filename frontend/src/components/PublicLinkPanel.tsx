@@ -3,7 +3,7 @@ import {api} from '../lib/api';
 import {publicUrl,toExpiresAt} from '../lib/publicLink';
 import {useConfirm} from '../hooks/useConfirm';
 
-type Estado={active:boolean;created_at:string|null;revoked_at:string|null;expires_at:string|null;expired?:boolean};
+type Estado={active:boolean;created_at:string|null;revoked_at:string|null;expires_at:string|null;expired?:boolean;access?:'read'|'edit'};
 
 /**
  * Fase 9E - enlace publico de SOLO LECTURA (seccion del panel «Paneles»).
@@ -27,6 +27,7 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
  const [msg,setMsg]=useState<{kind:'ok'|'err';text:string}|null>(null);
  const [busy,setBusy]=useState(false);
  const [expira,setExpira]=useState('');
+ const [acceso,setAcceso]=useState<'read'|'edit'>('read');
  const confirmar=useConfirm();
 
  useEffect(()=>{
@@ -54,10 +55,10 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
   // `datetime-local` entrega hora local sin zona; `toExpiresAt` lo valida y lo
   // normaliza a ISO UTC. El backend lo revalida (rechaza pasado con 422).
   const exp=toExpiresAt(expira);
-  const r=await api.createPublicLink(compositionId,exp);
+  const r=await api.createPublicLink(compositionId,exp,acceso);
   setToken(r.token);
   setEstado({active:true,created_at:r.created_at,revoked_at:null,
-             expires_at:r.expires_at??null});
+             expires_at:r.expires_at??null,access:r.access||acceso});
   setCopiado(false);
  });
 
@@ -91,9 +92,8 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
   <section className="link-panel">
    <h3>Enlace publico</h3>
    <p className="hint">
-    Cualquier persona con el enlace puede VER la composicion en modo consulta,
-    sin cuenta y sin poder editarla. Solo tu, como propietario, puedes crearlo
-    o revocarlo.
+    Puedes crear un enlace de consulta o un enlace de edición limitado a esta
+    composición. No requiere cuenta y puedes revocarlo en cualquier momento.
    </p>
 
    {estado===null&&!msg&&<p className="hint">Cargando…</p>}
@@ -142,6 +142,12 @@ export default function PublicLinkPanel({compositionId}:{compositionId:number}){
        onChange={e=>setExpira(e.target.value)} disabled={busy}
        aria-describedby="public-link-expira-ayuda"/>
       <p className="hint" id="public-link-expira-ayuda">Vacio = sin caducidad (como hasta ahora).</p>
+      <label htmlFor="public-link-access">Permiso del enlace</label>
+      <select id="public-link-access" value={acceso} onChange={e=>setAcceso(e.target.value as 'read'|'edit')} disabled={busy}>
+       <option value="read">Solo consulta</option>
+       <option value="edit">Editar esta composición</option>
+      </select>
+      {acceso==='edit'&&<p className="hint">La persona podrá mover y editar el lienzo de esta composición, pero no acceder al proyecto ni a otras composiciones.</p>}
      <button className="primary" onClick={crear} disabled={busy}>
       Crear enlace publico
      </button>
