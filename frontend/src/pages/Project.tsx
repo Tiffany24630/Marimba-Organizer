@@ -42,6 +42,29 @@ type CompRow={
  updated_at?:string;
 };
 
+// Compatibilidad con composiciones creadas por versiones anteriores: algunas
+// guardaban el personId dentro del puesto, pero no el elemento visual de la
+// persona. Al abrirlas se reconstruye esa representación sin modificar el
+// servidor hasta que el usuario decida guardar.
+function withVisualPeople(raw:any,assignments:any[]=[]){
+ const elements=Array.isArray(raw)?raw.map(e=>({...e})):[];
+ const people=new Set(elements.filter(e=>e?.type==='person').map(e=>e.personId));
+ for(const marimba of elements.filter(e=>e?.type==='marimba')){
+  for(const slot of Array.isArray(marimba.positions)?marimba.positions:[]){
+   const pid=slot?.personId;
+   if(pid==null||people.has(pid))continue;
+   const a=assignments.find(x=>x.person_id===pid);
+   if(!a)continue;
+   elements.push({id:`legacy-person-${pid}-${slot.id}`,type:'person',name:a.person,
+    personId:pid,positionType:slot.type||a.position||'Primera',x:marimba.x||80,y:marimba.y||70,
+    width:150,height:54,rotation:marimba.rotation||0,scaleX:1,scaleY:1,locked:false,
+    marimbaId:marimba.id,marimbaPositionId:slot.id});
+   people.add(pid);
+  }
+ }
+ return elements;
+}
+
 export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>void;initialMode?:'import'|'form'}){
  const [data,setData]=useState<any>(null);
  const [songs,setSongs]=useState<SongRow[]>([]);
@@ -214,7 +237,7 @@ const onDrop=useCallback((ev:React.DragEvent<HTMLElement>)=>{
   if(target){
    setCompId(target.id);
    setCompName(target.name||'');
-   setElements(target.data?.elements||[]);
+   setElements(withVisualPeople(target.data?.elements||[],(data?.songs.find((s:Song)=>s.id===sid)?.assignments||[])));
   }else{
    const sName=data?.songs.find((s:Song)=>s.id===sid)?.name;
    setCompId(null);
@@ -253,7 +276,7 @@ const onDrop=useCallback((ev:React.DragEvent<HTMLElement>)=>{
   if(!c)return;
   setCompId(c.id);
   setCompName(c.name||'');
-  setElements(c.data?.elements||[]);
+  setElements(withVisualPeople(c.data?.elements||[],song?.assignments||[]));
   select(null);
   setSaveStatus('idle');
  };
@@ -360,7 +383,7 @@ useEffect(()=>{saveRef.current=save;});
    if(openSongId!=null&&copy.song_id===openSongId){
     setCompId(copy.id);
     setCompName(copy.name||'');
-    setElements(copy.data?.elements||[]);
+    setElements(withVisualPeople(copy.data?.elements||[],song?.assignments||[]));
     select(null);
     setSaveStatus('idle');
    }
@@ -701,9 +724,8 @@ useEffect(()=>{saveRef.current=save;});
           setData((d:any)=>d?{...d,compositions:[...(d?.compositions||[]),comp]}:d);
            // Defensa adicional de UI: una respuesta antigua o incompleta del
            // backend nunca debe vaciar el lienzo que el usuario ya tenía.
-           const nextElements=Array.isArray(comp.data?.elements)&&comp.data.elements.length
-            ?comp.data.elements:useComposition.getState().elements;
-           setCompId(comp.id);setCompName(comp.name||'');setElements(nextElements);select(null);reloadSongs(id);
+           const nextElements=Array.isArray(comp.data?.elements)?comp.data.elements:[];
+           setCompId(comp.id);setCompName(comp.name||'');setElements(nextElements);select(null);setSaveStatus('saved');notify({message:`Propuesta aplicada en «${comp.name||'nueva composición'}».`,kind:'ok'});reloadSongs(id);reloadProject(id);
          }} />
        )}
        {/* 7D: la seccion Compartir es solo del propietario. El backend la
@@ -718,7 +740,7 @@ useEffect(()=>{saveRef.current=save;});
            setData((d:any)=>d?{...d,compositions:(d?.compositions||[])
             .map((c:any)=>(c.id===comp.id?comp:c))}:d);
            setCompName(comp.name||'');
-           setElements(comp.data?.elements||[]);
+           setElements(withVisualPeople(comp.data?.elements||[],song?.assignments||[]));
            select(null);
            setSaveStatus('idle');
           }}/>}

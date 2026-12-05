@@ -83,7 +83,7 @@ export default function App(){
   // exactamente lo que es: la cabecera de la aplicación.
   <aside className="session-bar" aria-label="Navegación principal">
    <div className="nav-brand"><span className="nav-brand-mark">M</span><span className="nav-brand-text">Marimba<br/>Organizer</span></div>
-   <button className="nav-collapse" onClick={()=>setNavCollapsed(v=>!v)} aria-label={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'} title={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'}><Icon name="menu"/></button>
+   <button className="nav-collapse" onClick={()=>setNavCollapsed(v=>!v)} aria-expanded={!navCollapsed} aria-label={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'} title={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'}><Icon name="menu"/></button>
    <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}><span className="nav-symbol"><Icon name="home"/></span><span className="nav-label">Dashboard</span></button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}><span className="nav-symbol"><Icon name="user"/></span><span className="nav-label">Perfil</span></button></nav>
    <span className="nav-user-label">{user.name} · {user.role}</span>
    {user.role==='admin'&&(

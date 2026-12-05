@@ -472,9 +472,9 @@
 /* El editor tiene muchas acciones. En pantallas amplias el titulo conserva su
    espacio y las acciones pueden desplazarse horizontalmente sin cortar el
    nombre de la composicion; en pantallas estrechas pasan a una segunda fila. */
-.editor-page .topbar{min-width:0;gap:10px;overflow:visible}
+.editor-page .topbar{min-width:0;gap:10px;overflow:visible;height:auto;min-height:68px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .editor-page .editor-title-box{flex:1 1 230px;min-width:180px;max-width:34vw}
-.editor-page .topbar .actions{display:flex;align-items:center;flex:0 1 auto;min-width:0;max-width:68vw;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 4px;scrollbar-width:thin}
+.editor-page .topbar .actions{display:flex;align-items:center;flex:1 1 100%;min-width:0;max-width:none;overflow:visible;flex-wrap:wrap;white-space:nowrap;padding:2px 0 4px;scrollbar-width:thin}
 .editor-page .topbar .actions>button,.editor-page .topbar .actions>select,.editor-page .topbar .actions>input{flex:0 0 auto}
 .editor-page .topbar .actions select{max-width:260px}
 .editor-page .topbar .cname{width:170px;min-width:140px}
@@ -637,4 +637,11 @@
 .nav-symbol svg,.nav-collapse svg{width:18px;height:18px;display:block;margin:auto;stroke:currentColor;fill:none}
 .loading-mark{font-size:0!important;position:relative}
 .loading-mark::before{content:'M';font-size:32px;line-height:1}
+.session-bar{container-type:inline-size}
+@container (max-width:140px){
+ .nav-brand{justify-content:center}
+ .nav-brand-text,.nav-label,.nav-user-label{display:none}
+ .nav-collapse{align-self:center}
+ .app-nav button,.nav-admin,.nav-logout{justify-content:center;padding:0}
+}
 .nav-brand-mark{font-weight:900;box-shadow:0 6px 14px #0b8b2a55;position:relative}.nav-brand-mark:after{content:'';position:absolute;left:7px;right:7px;bottom:5px;height:3px;border-radius:3px;background:#bbf7d0;box-shadow:0 -5px #86efac,0 -10px #4ade80;opacity:.9}.nav-brand-mark{line-height:1;z-index:0}.nav-brand-mark::first-letter{position:relative;z-index:1}

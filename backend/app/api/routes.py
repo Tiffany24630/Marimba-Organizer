@@ -1,4 +1,5 @@
 import unicodedata,re
+from uuid import uuid4
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -1177,6 +1178,46 @@ def apply_composition_assignments(cid: int, payload: dict,
         slots[sid][1]['personId'] = pid
         if pid is not None:
             destino[pid] = (slots[sid][0]['id'], sid)
+
+    # Una propuesta puede elegir personas que estaban disponibles para la
+    # canción, pero que todavía no tenían un elemento visual en esta
+    # composición. Crea esas representaciones para que la nueva composición
+    # muestre exactamente lo que se aceptó, no solo el personId del puesto.
+    person_elements = {
+        e.get('personId'): e for e in elements
+        if isinstance(e, dict) and e.get('type') == 'person'
+        and e.get('personId') is not None
+    }
+    for pid, (marimba_id, slot_id) in destino.items():
+        person = db.get(Person, pid)
+        if not person or person.project_id not in (None, comp.project_id):
+            raise HTTPException(400, 'La persona %s no pertenece a este proyecto.' % pid)
+        marimba = slots[slot_id][0]
+        slot = slots[slot_id][1]
+        element = person_elements.get(pid)
+        if element is None:
+            element = {
+                'id': 'person-%s-%s' % (pid, uuid4().hex[:10]),
+                'type': 'person',
+                'name': person.name,
+                'personId': pid,
+                'positionType': slot.get('type') or 'Primera',
+                'x': marimba.get('x', 80),
+                'y': marimba.get('y', 70),
+                'width': 150,
+                'height': 54,
+                'rotation': marimba.get('rotation', 0),
+                'scaleX': 1,
+                'scaleY': 1,
+                'locked': False,
+                'marimbaId': marimba_id,
+                'marimbaPositionId': slot_id,
+            }
+            elements.append(element)
+            person_elements[pid] = element
+        else:
+            element['name'] = person.name
+            element['positionType'] = slot.get('type') or element.get('positionType') or 'Primera'
 
     # Los elementos persona siguen a la propuesta conservando sus ids; las que
     # se quedan sin puesto se retiran del lienzo (no se borra su historial).
