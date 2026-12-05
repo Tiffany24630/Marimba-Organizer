@@ -603,3 +603,4 @@
 @media print{
  .pub-banner,.link-panel{display:none!important}
 }
+.public-edit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.public-editor{min-height:75vh;border:1px solid #d7e0da;border-radius:14px;overflow:hidden;background:#f7faf7}.public-editor .canvas-wrap{height:75vh}.public-view-hidden{display:none}

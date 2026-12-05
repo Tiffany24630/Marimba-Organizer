@@ -286,6 +286,7 @@ class PublicCompositionLink(Base):
     # 9G: caducidad OPCIONAL en UTC. `None` = sin caducidad (9E intacto).
     expires_at:Mapped[datetime|None]=mapped_column(
         DateTime(timezone=True),nullable=True,index=True)
+    access_mode:Mapped[str]=mapped_column(String(10),default='read',nullable=False)
 
     composition=relationship('Composition',back_populates='public_links')
     author=relationship('User')

@@ -105,12 +105,13 @@ export const api={
   createCompositionVersion:(cid:number)=>req(`/compositions/${cid}/versions`,{method:'POST'}),
   restoreCompositionVersion:(cid:number,vid:number)=>req(`/compositions/${cid}/versions/${vid}/restore`,{method:'POST'}),
   // --- Fase 9E: enlace PUBLICO de solo lectura ---
+  updatePublicComposition:(token:string,payload:any)=>req('/public/compositions/'+encodeURIComponent(token),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
   // El GET publico NO lleva sesion: el backend lo resuelve unicamente con el
   // token. Los otros tres son de administracion y el backend exige ademas ser
   // el PROPIETARIO (aqui solo se refleja esa decision, no la impone).
   publicComposition:(token:string)=>req(`/public/compositions/${encodeURIComponent(token)}`),
   publicLink:(cid:number)=>req(`/compositions/${cid}/public-link`),
-  createPublicLink:(cid:number,expires_at?:string|null)=>req(`/compositions/${cid}/public-link`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(expires_at?{expires_at}:{})}),
+  createPublicLink:(cid:number,expires_at?:string|null,access:'read'|'edit'='read')=>req(`/compositions/${cid}/public-link`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...((expires_at)?{expires_at}:{}),access})}),
   revokePublicLink:(cid:number)=>req(`/compositions/${cid}/public-link`,{method:'DELETE'}),
   // --- Fase 9I: listado AGREGADO de enlaces del propietario ---
   // Auditoria de solo lectura: el backend filtra por PROPIEDAD en la consulta

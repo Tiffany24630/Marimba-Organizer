@@ -126,13 +126,15 @@ async def crear_enlace_publico(cid:int,request:Request,
         cuerpo=None
     if isinstance(cuerpo,dict) and 'expires_at' in cuerpo:
         expira=_parse_expires_at(cuerpo.get('expires_at'))
+    acceso='edit' if isinstance(cuerpo,dict) and cuerpo.get('access')=='edit' else 'read'
     link=_enlace_de(cid,db)
     token=new_token()
     if link is None:
         link=PublicCompositionLink(composition_id=cid,
                                   token_hash=token_fingerprint(token),
                                   created_by_user_id=user.id,
-                                  expires_at=expira)
+                                  expires_at=expira,
+                                  access_mode=acceso)
         db.add(link)
     else:
         # Reactivar genera un token NUEVO: el anterior queda inutilizable, por
@@ -142,6 +144,7 @@ async def crear_enlace_publico(cid:int,request:Request,
         link.created_at=now()
         link.revoked_at=None
         link.expires_at=expira
+        link.access_mode=acceso
     try:
         db.commit()
     except IntegrityError:
@@ -149,7 +152,7 @@ async def crear_enlace_publico(cid:int,request:Request,
         raise HTTPException(409,'Ya existe un enlace para esta composición.')
     db.refresh(link)
     record_audit(db,user,c.project_id,'PUBLIC_LINK_CREATED','composition',cid)
-    return {'active':True,'token':token,
+    return {'active':True,'token':token,'access':link.access_mode,
             'created_at':link.created_at.isoformat() if link.created_at else None,
             'expires_at':_aware(link.expires_at).isoformat()
                           if link.expires_at else None}
@@ -303,4 +306,30 @@ def ver_publico(token:str,request:Request,db:Session=Depends(get_db)):
       'data':c.data or {'elements':[]},
       'song_name':song.name if song else None,
       'project_name':project.name if project else None,
+      'can_edit':link.access_mode=='edit',
     }
+
+@router.patch('/public/compositions/{token}')
+async def editar_publico(token:str,request:Request,db:Session=Depends(get_db)):
+    """Guarda solo el lienzo de una composición con enlace de edición."""
+    if not token or len(token)>200:
+        raise HTTPException(404,'Enlace no válido.')
+    link=(db.query(PublicCompositionLink)
+          .filter(PublicCompositionLink.token_hash==token_fingerprint(token),
+                  PublicCompositionLink.revoked_at.is_(None)).first())
+    if link is None or _expirado(link) or link.access_mode!='edit':
+        raise HTTPException(404,'Enlace no válido.')
+    c=db.get(Composition,link.composition_id)
+    if c is None:
+        raise HTTPException(404,'Enlace no válido.')
+    body=await request.json()
+    if not isinstance(body,dict) or not isinstance(body.get('data'),dict):
+        raise HTTPException(422,'El contenido de la composición no es válido.')
+    elements=body['data'].get('elements',[])
+    if not isinstance(elements,list) or len(elements)>500:
+        raise HTTPException(422,'El lienzo supera el límite permitido.')
+    c.data={'elements':elements}
+    if isinstance(body.get('name'),str) and body['name'].strip():
+        c.name=body['name'].strip()[:200]
+    db.commit()
+    return {'ok':True,'name':c.name}
