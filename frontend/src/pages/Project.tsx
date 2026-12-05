@@ -61,7 +61,7 @@ export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>vo
  // 7L: confirmación accesible para los cambios sin guardar.
  const confirmar=useConfirm();
  const notify=confirmar.notify;
-  const [inspectorW,setInspectorW]=useState(260);
+  const [inspectorW,setInspectorW]=useState(300);
   const [resizing,setResizing]=useState<'left'|'right'|null>(null);
  const [showInspector,setShowInspector]=useState(false);
  // 7D: nivel de acceso del usuario actual. Solo es UX: la seguridad real la

@@ -84,18 +84,18 @@ export default function App(){
   <aside className="session-bar" aria-label="Navegación principal">
    <div className="nav-brand"><span className="nav-brand-mark">M</span><span className="nav-brand-text">Marimba<br/>Organizer</span></div>
    <button className="nav-collapse" onClick={()=>setNavCollapsed(v=>!v)} aria-label={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'} title={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'}><Icon name="menu"/></button>
-   <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}><span className="nav-symbol">⌂</span><span className="nav-label">Dashboard</span></button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}><span className="nav-symbol">◯</span><span className="nav-label">Perfil</span></button></nav>
+   <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}><span className="nav-symbol"><Icon name="home"/></span><span className="nav-label">Dashboard</span></button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}><span className="nav-symbol"><Icon name="user"/></span><span className="nav-label">Perfil</span></button></nav>
    <span className="nav-user-label">{user.name} · {user.role}</span>
    {user.role==='admin'&&(
-    <button className="nav-admin" onClick={()=>setView('admin')}><span className="nav-label">Administración</span><span className="nav-symbol">⚙</span></button>
+     <button className="nav-admin" onClick={()=>setView('admin')}><span className="nav-symbol"><Icon name="settings"/></span><span className="nav-label">Administración</span></button>
    )}
-   <button className="nav-logout" onClick={salir}><span className="nav-label">Cerrar sesión</span><span className="nav-symbol">↪</span></button>
+    <button className="nav-logout" onClick={salir}><span className="nav-symbol"><Icon name="logout"/></span><span className="nav-label">Cerrar sesión</span></button>
    <button className="nav-resize" onPointerDown={()=>setResizingNav(true)} aria-label="Redimensionar barra lateral" title="Arrastra para redimensionar"/>
   </aside>
  );
 
  return (
-  <ConfirmProvider><div className="app-shell" style={{'--nav-width':navWidth+'px'} as CSSProperties}>
+  <ConfirmProvider><div className={`app-shell${navCollapsed?' nav-collapsed':''}`} style={{'--nav-width':navCollapsed?'72px':`${navWidth}px`} as CSSProperties}>
    {barra}<div className="app-content">
    <Suspense fallback={<LoadingScreen/>}>
     {view==='admin'&&user.role==='admin'
