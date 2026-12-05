@@ -1,8 +1,10 @@
 import {lazy,Suspense,useCallback,useEffect,useState} from 'react';
+import type {CSSProperties} from 'react';
 import ConfirmProvider from './components/ConfirmModal';
 import {api} from './lib/api';
 import {parsePublicPath,parsePublicFormPath} from './lib/publicLink';
 import './styles.css';
+import Icon from './components/Icon';
 
 const Dashboard=lazy(()=>import('./pages/Dashboard'));
 const Project=lazy(()=>import('./pages/Project'));
@@ -28,6 +30,9 @@ export default function App(){
  const [view,setView]=useState<View>('app');
  const [project,setProject]=useState<number>();
  const [projectStart,setProjectStart]=useState<'import'|'form'|undefined>();
+ const [navCollapsed,setNavCollapsed]=useState(false);
+ const [navWidth,setNavWidth]=useState(224);
+ const [resizingNav,setResizingNav]=useState(false);
 
  const check=useCallback(async()=>{
   try{
@@ -41,6 +46,14 @@ export default function App(){
  },[]);
 
  useEffect(()=>{void check();},[check]);
+ useEffect(()=>{
+  if(!resizingNav)return;
+  const move=(e:PointerEvent)=>setNavWidth(Math.max(72,Math.min(360,e.clientX)));
+  const stop=()=>setResizingNav(false);
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',stop,{once:true});
+  return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);};
+ },[resizingNav]);
 
  // 9E: el enlace PUBLICO se decide ANTES de mirar la sesion. Un visitante sin
  // cuenta no debe esperar a `/auth/me` ni ver la pantalla de acceso: la ruta
@@ -69,18 +82,20 @@ export default function App(){
   // región (`region`). `<header>` en este nivel ES la región `banner`, que es
   // exactamente lo que es: la cabecera de la aplicación.
   <aside className="session-bar" aria-label="Navegación principal">
-   <div className="nav-brand"><span className="nav-brand-mark">M</span><span>Marimba Organizer</span></div>
-   <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}>⌂ Dashboard</button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}>◯ Perfil</button></nav>
-   <span>{user.name} · {user.role}</span>
+   <div className="nav-brand"><span className="nav-brand-mark">M</span><span className="nav-brand-text">Marimba<br/>Organizer</span></div>
+   <button className="nav-collapse" onClick={()=>setNavCollapsed(v=>!v)} aria-label={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'} title={navCollapsed?'Mostrar barra lateral':'Ocultar barra lateral'}><Icon name="menu"/></button>
+   <nav className="app-nav"><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('app')}}><span className="nav-symbol">⌂</span><span className="nav-label">Dashboard</span></button><button onClick={()=>{setProject(undefined);setProjectStart(undefined);setView('profile')}}><span className="nav-symbol">◯</span><span className="nav-label">Perfil</span></button></nav>
+   <span className="nav-user-label">{user.name} · {user.role}</span>
    {user.role==='admin'&&(
-    <button onClick={()=>setView('admin')}>Administración</button>
+    <button className="nav-admin" onClick={()=>setView('admin')}><span className="nav-label">Administración</span><span className="nav-symbol">⚙</span></button>
    )}
-   <button onClick={salir}>Cerrar sesión</button>
+   <button className="nav-logout" onClick={salir}><span className="nav-label">Cerrar sesión</span><span className="nav-symbol">↪</span></button>
+   <button className="nav-resize" onPointerDown={()=>setResizingNav(true)} aria-label="Redimensionar barra lateral" title="Arrastra para redimensionar"/>
   </aside>
  );
 
  return (
-  <ConfirmProvider><div className="app-shell">
+  <ConfirmProvider><div className="app-shell" style={{'--nav-width':navWidth+'px'} as CSSProperties}>
    {barra}<div className="app-content">
    <Suspense fallback={<LoadingScreen/>}>
     {view==='admin'&&user.role==='admin'
