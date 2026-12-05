@@ -62,6 +62,11 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
   finally{ setApplying(false); }
  };
 
+ const board=Object.values(data?.slots.reduce((groups:Record<string,SlotProposal[]>,slot)=>{
+  (groups[slot.marimba_name]=groups[slot.marimba_name]||[]).push(slot);
+  return groups;
+ },{})||{});
+
  if(!data) return (
   <div className="proposal">
    <p className="hint">El motor propondrá personas para los puestos de las marimbas
@@ -79,6 +84,26 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
    <div className="proposal-summary">
     <strong>{data.changed}</strong> cambios · <strong>{data.unchanged}</strong> sin cambio
    </div>
+
+   <section className="proposal-board" aria-label="Vista previa del lienzo propuesto">
+    <div className="proposal-board-title">Vista previa en el lienzo</div>
+    <div className="proposal-board-grid">
+     {board.map(slots=>(
+      <article className="proposal-board-marimba" key={slots[0]?.marimba_name}>
+       <strong>{slots[0]?.marimba_name}</strong>
+       <small>{slots.length} puestos</small>
+       <div className="proposal-board-slots">
+        {slots.map(slot=>(
+         <div className={'proposal-slot '+(slot.changed?'changed':'')} key={slot.slot_id}>
+          <span>{slot.position_type}</span>
+          <b>{slot.proposed_name||'Vacío'}</b>
+         </div>
+        ))}
+       </div>
+      </article>
+     ))}
+    </div>
+   </section>
 
    <table className="proposal-table">
     <thead><tr><th>Puesto</th><th>Ahora</th><th>Propuesto</th></tr></thead>
