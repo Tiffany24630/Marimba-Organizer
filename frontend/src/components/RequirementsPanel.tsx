@@ -3,7 +3,6 @@ import {api} from '../lib/api';
 import type {SongRequirements,RequirementStatus} from '../types';
 import Icon from './Icon';
 
-const ICON:Record<RequirementStatus,string>={covered:'✓',partial:'⚠',missing:'✕'};
 const TITLE:Record<RequirementStatus,string>={covered:'Cubierto',partial:'Parcial',missing:'Faltante'};
 
 export default function RequirementsPanel({songId,compositionId,refreshKey,dirty}:
@@ -43,7 +42,9 @@ export default function RequirementsPanel({songId,compositionId,refreshKey,dirty
      <div className={'req-row '+r.status} key={r.position_type}>
       <span className="req-pos">{r.position_type}</span>
       <span className="req-count">{r.available} / {r.required}</span>
-      <span className={'req-status '+r.status} title={TITLE[r.status]}>{ICON[r.status]}</span>
+      <span className={'req-status '+r.status} title={TITLE[r.status]}>
+       {r.status==='partial'?<Icon name="warning"/>:r.status==='missing'?<Icon name="close"/>:<Icon name="check"/>}
+      </span>
      </div>))}
 
     <div className="req-totals">
@@ -55,7 +56,7 @@ export default function RequirementsPanel({songId,compositionId,refreshKey,dirty
     {data.capacity_source==='sin_composicion'
      ?<p className="hint warn">Sin composición para esta canción: abre o crea una composición para calcular la capacidad real de las marimbas.</p>
      :data.complete
-      ?<p className="hint ok">✓ Capacidad suficiente</p>
+      ?<p className="hint ok"><Icon name="check"/> Capacidad suficiente</p>
       :<p className="hint warn"><Icon name="warning"/> Falta capacidad: {detalle}</p>}
 
     {data.extra_capacity.length>0&&(

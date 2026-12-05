@@ -152,7 +152,7 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
 
    {msg&&(
     <div className={`dash-msg ${msg.kind}`} role="status" onClick={()=>setMsg(null)}>
-     {msg.text}<span className="dash-msg-x">✕</span>
+     {msg.text}<span className="dash-msg-x"><Icon name="close"/></span>
     </div>
    )}
 
@@ -201,7 +201,7 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
        onChange={e=>setQuery(e.target.value)}/>
       {query&&(
        <button onClick={()=>setQuery('')} title="Limpiar búsqueda"
-        aria-label="Limpiar búsqueda">✕</button>
+        aria-label="Limpiar búsqueda"><Icon name="close"/></button>
       )}
      </div>
      {query.trim()&&(

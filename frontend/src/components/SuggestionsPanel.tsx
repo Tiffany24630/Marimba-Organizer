@@ -55,7 +55,7 @@ export default function SuggestionsPanel({songId,songName,onApplied}:{songId:num
    <h3>Continuidad detectada</h3>
    {data.changes.filter(c=>!c.is_change&&c.from_marimba).length===0
     ?<p className="hint">Sin continuidad de marimba detectada.</p>
-    :data.changes.filter(c=>!c.is_change&&c.from_marimba).map(c=><p key={c.person_id} className="hint ok">✓ {c.name} → {c.position_type} → {c.to_marimba}</p>)}
+    :data.changes.filter(c=>!c.is_change&&c.from_marimba).map(c=><p key={c.person_id} className="hint ok"><Icon name="check"/> {c.name} → {c.position_type} → {c.to_marimba}</p>)}
    {data.changes.filter(c=>c.is_change).length>0&&(<>
     <h3>Cambios de marimba</h3>
     {data.changes.filter(c=>c.is_change).map(c=><p key={c.person_id} className="hint warn"><Icon name="warning"/> {c.reason}</p>)}

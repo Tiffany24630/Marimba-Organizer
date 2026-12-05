@@ -495,7 +495,7 @@ useEffect(()=>{saveRef.current=save;});
            <button className="danger" title="Eliminar canción" onClick={async()=>{
             if(!(await confirmar.show({title:'Eliminar la canción',message:`¿Eliminar la canción "${s.name}" y sus asignaciones?`,destructive:true})))return;
             try{await api.deleteSong(s.id);reloadSongs(id);}catch(e:any){notify({message:e.message||'No se pudo eliminar la canción.',kind:'error'});}
-           }}>✕</button>
+           }}><Icon name="close"/></button>
           </div>
          </div>
 
@@ -509,7 +509,7 @@ useEffect(()=>{saveRef.current=save;});
           ):(
            comps.map((c:CompRow)=>(
             <div className="comp-row-item" key={c.id}>
-             <span className="comp-item-name">✓ {c.name}</span>
+             <span className="comp-item-name"><Icon name="check"/> {c.name}</span>
              <div className="comp-item-btns">
               <button className="mini-btn" onClick={()=>openSongWithComp(s.id,c.id)}>Abrir</button>
               <button className="mini-btn" title="Duplicar" onClick={()=>duplicateComp(c.id,c.name)}>Duplicar</button>
@@ -540,7 +540,7 @@ useEffect(()=>{saveRef.current=save;});
           <button onClick={()=>{if(c.song_id) openSongWithComp(c.song_id,c.id);}}>Abrir</button>
           <button title="Duplicar" onClick={()=>duplicateComp(c.id,c.name)}>Duplicar</button>
           <button title="Renombrar" onClick={()=>renameComp(c.id,c.name)}>Renombrar</button>
-          <button className="danger" title="Eliminar" onClick={()=>deleteComp(c.id,c.name)}>✕</button>
+          <button className="danger" title="Eliminar" onClick={()=>deleteComp(c.id,c.name)}><Icon name="close"/></button>
          </div>
         </div>
        );
@@ -570,7 +570,7 @@ useEffect(()=>{saveRef.current=save;});
       <span className="status-badge saving">Guardando...</span>
      )}
      {saveStatus==='saved'&&(
-      <span className="status-badge saved">Guardado ✓</span>
+      <span className="status-badge saved">Guardado <Icon name="check"/></span>
      )}
      {saveStatus==='error'&&(
       <span className="status-badge error"><Icon name="warning"/> Error al guardar</span>
@@ -579,7 +579,7 @@ useEffect(()=>{saveRef.current=save;});
       <span className="status-badge dirty" title="Hay cambios sin guardar">Cambios sin guardar ●</span>
      )}
      {saveStatus==='idle'&&!isDirty&&editingSaved&&(
-      <span className="status-badge idle">Guardado ✓</span>
+      <span className="status-badge idle">Guardado <Icon name="check"/></span>
      )}
     </div>
 
@@ -667,7 +667,7 @@ useEffect(()=>{saveRef.current=save;});
         const onCanvas=placedPersonIds.has(a.person_id);
         return (
          <button className="item" key={a.id} onClick={()=>{if(!onCanvas)addPerson({id:a.person_id,name:a.person,position:a.position});}}>
-          <b>{onCanvas?'✓ ':''}{a.person}</b><small>{a.position}</small>
+          <b>{onCanvas&&<Icon name="check"/>}{a.person}</b><small>{a.position}</small>
          </button>);
        })}
        <PersonPanel projectId={id}/>
