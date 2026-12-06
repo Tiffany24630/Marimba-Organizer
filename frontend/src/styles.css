@@ -393,6 +393,14 @@
  background:#1f2937;color:#f9fafb;padding:24px;border-radius:12px;
  box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .app-notice{position:fixed;right:22px;bottom:22px;z-index:300;display:flex;align-items:center;gap:14px;max-width:min(460px,calc(100vw - 44px));padding:13px 15px;border-radius:12px;background:#17351c;color:#fff;box-shadow:0 12px 30px #0003;font-size:13px;line-height:1.4}.app-notice.error{background:#7f1d1d}.app-notice button{min-width:28px;padding:3px 7px;background:transparent;color:#fff;font-size:18px}
+.confirm-overlay{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:24px;background:rgba(15,23,42,.48);backdrop-filter:blur(2px)}
+.confirm-card{width:min(520px,100%);max-height:min(90vh,620px);overflow:auto;padding:24px;border:1px solid #dbe3dc;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.28)}
+.confirm-title{margin:0 0 10px;color:#172235;font-size:20px;line-height:1.25}
+.confirm-message{margin:0;color:#475569;line-height:1.55;white-space:pre-line}
+.confirm-card input{width:100%;min-height:44px;margin-top:16px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.confirm-actions button{min-width:110px;min-height:44px}
+@media(max-width:560px){.confirm-overlay{padding:14px}.confirm-card{padding:18px}.confirm-actions{justify-content:stretch}.confirm-actions button{flex:1 1 140px}}
 .auth-card h1{font-size:20px;margin:0}
 .auth-card .field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#e5e7eb}
 .auth-card input{min-height:44px;padding:8px 10px;font-size:15px;border-radius:8px;
@@ -635,6 +643,12 @@
 .public-edit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.public-editor{min-height:75vh;border:1px solid #d7e0da;border-radius:14px;overflow:hidden;background:#f7faf7}.public-editor .canvas-wrap{height:75vh}.public-view-hidden{display:none}
 .app-shell{--nav-width:224px}.app-content{margin-left:var(--nav-width)}.session-bar{width:var(--nav-width);transition:width .18s ease,padding .18s ease;position:fixed;overflow:visible}.nav-brand-text{line-height:1.1}.nav-collapse{align-self:flex-end;display:grid;place-items:center;width:34px;height:30px;padding:0;border:1px solid #40516a;border-radius:8px;background:#24344c;color:#dbe5ef;cursor:pointer}.nav-collapse:hover{background:#315273}.nav-resize{position:absolute;right:-5px;top:0;width:10px;height:100%;padding:0;border:0;background:transparent;cursor:col-resize}.nav-resize:hover{background:#1a8f2a88}.nav-symbol{flex:0 0 20px;text-align:center}.nav-user-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav-collapsed .session-bar{padding-left:10px;padding-right:10px}.nav-collapsed .nav-brand{justify-content:center}.nav-collapsed .nav-brand-text,.nav-collapsed .nav-label,.nav-collapsed .nav-user-label{display:none}.nav-collapsed .nav-collapse{align-self:center}.nav-collapsed .app-nav button,.nav-collapsed .nav-admin,.nav-collapsed .nav-logout{justify-content:center;padding:0}.nav-collapsed .nav-brand-mark{margin:0}.nav-collapsed .nav-resize{right:-5px}@media(max-width:700px){.session-bar{width:72px!important;padding-left:10px;padding-right:10px}.app-content{margin-left:72px!important}.nav-brand-text,.nav-label,.nav-user-label{display:none!important}.nav-brand,.nav-collapse{align-self:center}.app-nav button,.nav-admin,.nav-logout{justify-content:center;padding:0}}
 .nav-symbol svg,.nav-collapse svg{width:18px;height:18px;display:block;margin:auto;stroke:currentColor;fill:none}
+.icon-button,.tool-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1}
+.icon-button svg,.tool-button svg{width:16px;height:16px;display:block;flex:0 0 auto;stroke:currentColor;fill:none}
+.zoom-controls .icon-button{width:36px;min-width:36px;padding:0}
+.pos-row .icon-button{width:34px;min-width:34px;padding:0}
+.pp-act svg,.pp-del svg{width:16px;height:16px;display:block;margin:auto}
+.person-panel>.pp-search+.hint{position:sticky;top:0;z-index:4;margin:8px -2px;padding:9px 4px;background:#fff;border-bottom:1px solid #e5e7eb}
 .loading-mark{font-size:0!important;position:relative}
 .loading-mark::before{content:'M';font-size:32px;line-height:1}
 .session-bar{container-type:inline-size}

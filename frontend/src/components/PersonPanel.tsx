@@ -129,7 +129,7 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
       :slotLabel?`${x.where?'Reemplazar en':'Asignar a'} ${slotLabel}`
       :'Asignar a un puesto: selecciona primero un puesto en la marimba'}
      title={slotLabel?`${x.where?'Reemplazar en':'Asignar a'} ${slotLabel}`:'Selecciona primero un puesto en la marimba'}
-     disabled={locked} onClick={()=>assignToSelectedSlot(x)}>◎</button>
+     disabled={locked} onClick={()=>assignToSelectedSlot(x)}><Icon name="arrow-right"/></button>
     <button className="pp-del" disabled={locked}
      aria-label={locked?`${x.p.name} está bloqueada`
       :`Quitar a ${x.p.name} de esta composición`}
@@ -161,8 +161,8 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
    <input className="pp-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar persona o destino..."/>
    <p className="hint">
     {slotLabel
-     ?<>Puesto seleccionado: <strong>{slotLabel}</strong>. Pulsa <b>◎</b> en una persona para asignarla o reemplazarla.</>
-     :<>Clic para seleccionar · arrastra al lienzo para asignar · con el dedo: toca un puesto y luego <b>◎</b>.</>}
+     ?<>Puesto seleccionado: <strong>{slotLabel}</strong>. Pulsa el botón de asignación de una persona para asignarla o reemplazarla.</>
+     :<>Clic para seleccionar · arrastra al lienzo para asignar · con el dedo: toca un puesto y luego el botón de asignación.</>}
    </p>
    <p className="hint"><Icon name="trash"/> quita solo de esta composición (se deshace con Ctrl+Z) · quita del proyecto (borra sus asignaciones y no se deshace).</p>
    {persons.length===0&&<p className="hint">Aún no hay personas en el lienzo. Usa «＋ Persona» o personas de la pieza.</p>}

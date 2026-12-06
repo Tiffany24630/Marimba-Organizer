@@ -1,4 +1,4 @@
-type IconName='edit'|'trash'|'lock'|'unlock'|'warning'|'close'|'check'|'menu'|'home'|'user'|'settings'|'logout';
+type IconName='edit'|'trash'|'lock'|'unlock'|'warning'|'close'|'check'|'menu'|'home'|'user'|'settings'|'logout'|'undo'|'redo'|'plus'|'minus'|'maximize'|'arrow-up'|'arrow-down'|'arrow-left'|'arrow-right';
 export default function Icon({name,size=16}:{name:IconName;size?:number}){
  const common={width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round' as const,strokeLinejoin:'round' as const,ariaHidden:true};
  if(name==='edit')return <svg {...common}><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>;
@@ -11,5 +11,14 @@ export default function Icon({name,size=16}:{name:IconName;size?:number}){
  if(name==='user')return <svg {...common}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>;
  if(name==='settings')return <svg {...common}><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>;
  if(name==='logout')return <svg {...common}><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 4h5v16h-5"/></svg>;
+ if(name==='undo')return <svg {...common}><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 1 1 0 14h-2"/></svg>;
+ if(name==='redo')return <svg {...common}><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 1 0 0 14h2"/></svg>;
+ if(name==='plus')return <svg {...common}><path d="M12 5v14M5 12h14"/></svg>;
+ if(name==='minus')return <svg {...common}><path d="M5 12h14"/></svg>;
+ if(name==='maximize')return <svg {...common}><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/></svg>;
+ if(name==='arrow-up')return <svg {...common}><path d="m5 12 7-7 7 7M12 5v14"/></svg>;
+ if(name==='arrow-down')return <svg {...common}><path d="m5 12 7 7 7-7M12 19V5"/></svg>;
+ if(name==='arrow-left')return <svg {...common}><path d="m12 5-7 7 7 7M5 12h14"/></svg>;
+ if(name==='arrow-right')return <svg {...common}><path d="m12 5 7 7-7 7M19 12H5"/></svg>;
  return <svg {...common}><rect x="4" y="10" width="16" height="10" rx="2"/><path d={name==='lock'?'M8 10V7a4 4 0 0 1 8 0v3':'M8 10V7a4 4 0 0 1 7-2'}/></svg>;
 }

@@ -612,10 +612,10 @@ useEffect(()=>{saveRef.current=save;});
       {/* 7X: el contenido es un simbolo, y el contenido tiene prioridad sobre
           `title` al calcular el nombre accesible: sin `aria-label` un lector de
           pantalla solo anunciaba "↶". El `title` se conserva como tooltip. */}
-      <button disabled={!canUndo} onClick={undo} title="Deshacer (Ctrl+Z)"
-       aria-label="Deshacer el último cambio">↶</button>
-      <button disabled={!canRedo} onClick={redo} title="Rehacer (Ctrl+Y)"
-       aria-label="Rehacer el cambio deshecho">↷</button>
+      <button className="icon-button" disabled={!canUndo} onClick={undo} title="Deshacer (Ctrl+Z)"
+       aria-label="Deshacer el último cambio"><Icon name="undo"/></button>
+      <button className="icon-button" disabled={!canRedo} onClick={redo} title="Rehacer (Ctrl+Y)"
+       aria-label="Rehacer el cambio deshecho"><Icon name="redo"/></button>
      </div>
 
      {/* 7I: este selector no tenía nombre accesible y axe lo marcaba como

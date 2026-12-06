@@ -233,11 +233,11 @@ if(e&&e.type==='marimba'){
 
     {m.positions.map((p,i)=>(
      <div className="pos-row" key={p.id}>
-      <span className="pos-idx">p{i} →</span>
+      <span className="pos-idx">Puesto {i + 1}</span>
       <input list={listId} disabled={isLocked} value={p.type} onChange={ev=>setPositionType(m.id,p.id,ev.target.value)}/>
       <span className="occ" title={p.personId?'Ocupado por persona':'Libre'}>{p.personId?<Icon name="check"/>:'○'}</span>
-      <button title="Subir posición" aria-label={`Subir la posición p${i} (${p.type})`} disabled={isLocked||i===0} onClick={()=>movePosition(m.id,p.id,-1)}>↑</button>
-      <button title="Bajar posición" aria-label={`Bajar la posición p${i} (${p.type})`} disabled={isLocked||i===m.positions.length-1} onClick={()=>movePosition(m.id,p.id,1)}>↓</button>
+      <button className="icon-button" title="Subir posición" aria-label={`Subir la posición p${i} (${p.type})`} disabled={isLocked||i===0} onClick={()=>movePosition(m.id,p.id,-1)}><Icon name="arrow-up"/></button>
+      <button className="icon-button" title="Bajar posición" aria-label={`Bajar la posición p${i} (${p.type})`} disabled={isLocked||i===m.positions.length-1} onClick={()=>movePosition(m.id,p.id,1)}><Icon name="arrow-down"/></button>
       {p.personId!=null&&(()=>{const who=elements.find((x):x is PersonElement=>x.type==='person'&&x.personId===p.personId);if(!who)return null;const cc=slotCenter(m,i);const rr=slotRect(m,i);return <button className="mini" aria-label={`Quitar a ${who.name} del puesto p${i}`} title={`Quitar a ${who.name} del puesto (la persona no se elimina)`} disabled={isLocked} onClick={()=>unassign(who.id,{x:cc.x-rr.width/2,y:cc.y-rr.height/2})}>⏏</button>;})()}
       <button className="mini danger" aria-label={`Eliminar la posición p${i} (${p.type})`} title="Eliminar posición" disabled={isLocked} onClick={()=>void eliminarPosicion(p.id)}><Icon name="close"/></button>
      </div>

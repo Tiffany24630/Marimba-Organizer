@@ -5,6 +5,7 @@ import {useComposition,elementLocked} from '../store/composition';
 import type {MarimbaElement,PersonElement} from '../types';
 import {elementBBox,hitTestSlot,seatScale,syncViewport,slotRect} from '../lib/layout';
 import {useConfirm} from '../hooks/useConfirm';
+import Icon from './Icon';
 import {chipText,commentLines,hasNote} from '../lib/notes';
 
 /**
@@ -515,12 +516,12 @@ export default function CanvasEditor(){
   <div className="canvas-wrap" ref={wrapRef}>
    <div className="canvas-top-bar">
     <div className="zoom-controls">
-     <button onClick={handleZoomOut} title="Alejar (Zoom -)" aria-label="Alejar (zoom out)">－</button>
+     <button className="icon-button" onClick={handleZoomOut} title="Alejar (Zoom -)" aria-label="Alejar (zoom out)"><Icon name="minus"/></button>
      <span className="zoom-label">{Math.round(zoom*100)}%</span>
-     <button onClick={handleZoomIn} title="Acercar (Zoom +)" aria-label="Acercar (zoom in)">＋</button>
-     <button onClick={handleResetZoom} title="Restablecer zoom a 100%" aria-label="Restablecer el zoom al 100%">↺ 100%</button>
-     <button onClick={handleFit} title="Ajustar a pantalla (ver toda la composición)" aria-label="Ajustar a pantalla para ver toda la composición">⛶ Ajustar</button>
-     <button onClick={handleCenter} title="Centrar composición" aria-label="Centrar la composición">⛶ Centrar</button>
+     <button className="icon-button" onClick={handleZoomIn} title="Acercar (Zoom +)" aria-label="Acercar (zoom in)"><Icon name="plus"/></button>
+     <button className="tool-button" onClick={handleResetZoom} title="Restablecer zoom a 100%" aria-label="Restablecer el zoom al 100%"><Icon name="undo"/> 100%</button>
+     <button className="tool-button" onClick={handleFit} title="Ajustar a pantalla (ver toda la composición)" aria-label="Ajustar a pantalla para ver toda la composición"><Icon name="maximize"/> Ajustar</button>
+     <button className="tool-button" onClick={handleCenter} title="Centrar composición" aria-label="Centrar la composición"><Icon name="maximize"/> Centrar</button>
     </div>
     <button className="export" onClick={exportPNG} disabled={!elements.length}>Exportar PNG</button>
    </div>
@@ -553,7 +554,7 @@ export default function CanvasEditor(){
    </Stage>
 
    <div className="canvas-help">
-    Arrastra personas sobre los puestos de una marimba para asignarlas; arrástralas fuera para liberarlas. También puedes arrastrar desde el panel de Personas, o tocar un puesto y usar ◎. Selecciona y usa Supr para eliminar. Esc deselecciona.
+    Arrastra personas sobre los puestos de una marimba para asignarlas; arrástralas fuera para liberarlas. También puedes arrastrar desde el panel de Personas, o tocar un puesto y usar el botón de asignación. Selecciona y usa Supr para eliminar. Esc deselecciona.
    </div>
    {selectedId&&!isLocked&&<button className="danger floating" onClick={()=>remove(selectedId)}>Eliminar seleccionado</button>}
   </div>
