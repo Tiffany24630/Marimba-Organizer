@@ -651,6 +651,16 @@
 .person-panel>.pp-search+.hint{position:sticky;top:0;z-index:4;margin:8px -2px;padding:9px 4px;background:#fff;border-bottom:1px solid #e5e7eb}
 .loading-mark{font-size:0!important;position:relative}
 .loading-mark::before{content:'M';font-size:32px;line-height:1}
+.loading-card .loading-brand{height:82px;display:grid;place-items:center;margin:0 auto 18px}
+.loading-card .loading-mark{width:72px;height:72px;margin:0;display:grid;place-items:center;border-radius:22px;background:#1a7523;color:#fff;font-size:42px!important;font-weight:800;line-height:1;position:relative;box-shadow:0 12px 24px rgba(26,117,35,.18)}
+.loading-card .loading-mark::before,.loading-card .loading-mark::after{display:none}
+.loading-card h1{margin:0;font-size:27px;line-height:1.2}
+.loading-card>p{margin:12px 0 24px}
+.loading-track{height:8px}
+.loading-track span{width:34%;animation:loading-slide 5.8s ease-in-out infinite}
+.loading-steps{margin-top:20px;gap:10px;font-size:13px}
+.loading-steps span{padding:7px 11px}
+.loading-status{min-height:20px}
 .session-bar{container-type:inline-size}
 @container (max-width:140px){
  .nav-brand{justify-content:center}
