@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+ <rect width="96" height="96" rx="24" fill="#16852a"/>
+ <path d="M9 20h78M9 34h78M9 48h78M9 62h78M9 76h78" stroke="#baf2c5" stroke-width="2.5" stroke-linecap="square"/>
+ <!-- Clave de fa: silueta continua tipo coma, con cabeza izquierda y cola descendente -->
+ <path d="M36 17c13 1 21 11 22 25 2 17-6 32-19 45-6 6-13 10-20 12 10-8 17-17 21-27 5-12 6-24 2-34-3-9-9-14-16-14-6 0-11 4-14 10 5-3 10-3 14 0 5 4 6 10 3 15-3 5-10 7-16 4-6-3-8-10-6-17 2-9 9-16 18-18 4-1 8-1 11-1z" fill="#fff" fill-rule="evenodd"/>
+ <circle cx="70" cy="27" r="4.8" fill="#fff"/>
+ <circle cx="70" cy="41" r="4.8" fill="#fff"/>
+</svg>
