@@ -728,3 +728,17 @@
 [data-theme="dark"] .loading-card p,[data-theme="dark"] .loading-card small,[data-theme="dark"] .confirm-message{color:#aebdcd}
 [data-theme="dark"] .profile-avatar{background:#205c2d;color:#c9f7cf}
 [data-theme="dark"] .auth-wrap{background:#0f1722}
+[data-theme="dark"] .comp-global-row,[data-theme="dark"] .comp-row-item{background:#1d2a3d;border-color:#40516a}
+[data-theme="dark"] .comp-item-name,[data-theme="dark"] .comp-info strong{color:#f1f5f9}
+[data-theme="dark"] .comp-info small,[data-theme="dark"] .share-who small,[data-theme="dark"] .vh-meta small{color:#aebdcd}
+[data-theme="dark"] .share-panel,[data-theme="dark"] .link-panel{background:#172235;border-color:#40516a}
+[data-theme="dark"] .share-list li{background:#1d2a3d;border-color:#40516a}
+[data-theme="dark"] .link-box input{background:#111c2c;color:#e5edf5;border-color:#40516a}
+[data-theme="dark"] .vh-item{border-color:#40516a}
+[data-theme="dark"] .rehearsal{background:#0f1722;color:#e5edf5}
+[data-theme="dark"] .rh-head{border-color:#8da2b8}
+[data-theme="dark"] .rh-kicker,[data-theme="dark"] .rh-sub,[data-theme="dark"] .rh-meta{color:#aebdcd}
+[data-theme="dark"] .access-badge.role-reader{background:#334155;color:#dbeafe}
+[data-theme="dark"] .access-badge.role-editor{background:#1e3a5f;color:#bfdbfe}
+[data-theme="dark"] .access-badge.role-owner{background:#205c2d;color:#c9f7cf}
+[data-theme="dark"] .nav-resize:hover{background:#22c55e88}
