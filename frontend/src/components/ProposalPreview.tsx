@@ -122,7 +122,7 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
    )}
 
    <div className="proposal-actions">
-    <button className="primary" onClick={aplicar} disabled={applying||data.changed===0}>
+    <button className="primary" onClick={aplicar} disabled={applying||data.slots.length===0}>
      {applying?'Aplicando…':`Aceptar y crear composición (${data.changed})`}
     </button>{' '}
     <button onClick={calcular} disabled={busy}>Recalcular</button>{' '}
