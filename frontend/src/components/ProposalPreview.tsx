@@ -30,7 +30,7 @@ function readableError(error:any):string{
 }
 
 export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:{
- songId:number; songName:string; hasMarimbas:boolean; onApplied:(compositionId:number)=>void;
+ songId:number; songName:string; hasMarimbas:boolean; onApplied:(composition:any)=>void;
 }){
  const [data,setData]=useState<Proposal|null>(null);
  const [busy,setBusy]=useState(false);
@@ -52,12 +52,11 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
   setApplying(true); setError('');
   try{
    const assignments=data.slots
-    .map(f=>({slot_id:f.slot_id,person_id:f.proposed_person_id}))
-    .filter(a=>a.person_id!=null);
+    .map(f=>({slot_id:f.slot_id,person_id:f.proposed_person_id}));
    const comp=await api.applyAssignments(data.composition_id,{
     assignments, name:`${songName} - propuesta`});
    setData(null);
-   onApplied(comp.id);
+   onApplied(comp);
   }catch(e:any){ setError(e?.message||'No se pudo aplicar la propuesta.'); }
   finally{ setApplying(false); }
  };

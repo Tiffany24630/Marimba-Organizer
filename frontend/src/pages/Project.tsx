@@ -724,7 +724,10 @@ useEffect(()=>{saveRef.current=save;});
           setData((d:any)=>d?{...d,compositions:[...(d?.compositions||[]),comp]}:d);
            // Defensa adicional de UI: una respuesta antigua o incompleta del
            // backend nunca debe vaciar el lienzo que el usuario ya tenía.
-           const nextElements=Array.isArray(comp.data?.elements)?comp.data.elements:[];
+           const proposedElements=Array.isArray(comp?.data?.elements)&&comp.data.elements.length>0
+            ?comp.data.elements
+            :elements;
+           const nextElements=withVisualPeople(proposedElements,songRow?.assignments||[]);
            setCompId(comp.id);setCompName(comp.name||'');setElements(nextElements);select(null);setSaveStatus('saved');notify({message:`Propuesta aplicada en «${comp.name||'nueva composición'}».`,kind:'ok'});reloadSongs(id);reloadProject(id);
          }} />
        )}
