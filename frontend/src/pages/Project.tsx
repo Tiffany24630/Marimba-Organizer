@@ -727,7 +727,7 @@ useEffect(()=>{saveRef.current=save;});
            const proposedElements=Array.isArray(comp?.data?.elements)&&comp.data.elements.length>0
             ?comp.data.elements
             :elements;
-           const nextElements=withVisualPeople(proposedElements,songRow?.assignments||[]);
+           const nextElements=withVisualPeople(proposedElements,song?.assignments||[]);
            setCompId(comp.id);setCompName(comp.name||'');setElements(nextElements);select(null);setSaveStatus('saved');notify({message:`Propuesta aplicada en «${comp.name||'nueva composición'}».`,kind:'ok'});reloadSongs(id);reloadProject(id);
          }} />
        )}
