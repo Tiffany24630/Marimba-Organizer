@@ -1,4 +1,4 @@
-import unicodedata,re
+import unicodedata,re,math
 from uuid import uuid4
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
@@ -30,6 +30,22 @@ router=APIRouter()
 
 def obj(x):
     return {c.name:getattr(x,c.name) for c in x.__table__.columns}
+
+def _visual_slot_center(marimba, slot_index):
+    """Devuelve el centro visual de un puesto en coordenadas del lienzo."""
+    positions=marimba.get('positions') or []
+    n=max(len(positions),1)
+    width=float(marimba.get('width') or 380)
+    pad=14.0; gap=10.0; slot_y=56.0; slot_h=54.0
+    slot_w=(width-2*pad-gap*(n-1))/n
+    local_x=pad+slot_index*(slot_w+gap)+slot_w/2
+    local_y=slot_y+slot_h/2
+    sx=float(marimba.get('scaleX') or 1); sy=float(marimba.get('scaleY') or 1)
+    angle=math.radians(float(marimba.get('rotation') or 0))
+    return {
+        'x':float(marimba.get('x') or 0)+local_x*sx*math.cos(angle)-local_y*sy*math.sin(angle),
+        'y':float(marimba.get('y') or 0)+local_x*sx*math.sin(angle)+local_y*sy*math.cos(angle),
+    }
 
 @router.get('/health')
 def health(): 
@@ -1194,6 +1210,9 @@ def apply_composition_assignments(cid: int, payload: dict,
             raise HTTPException(400, 'La persona %s no pertenece a este proyecto.' % pid)
         marimba = slots[slot_id][0]
         slot = slots[slot_id][1]
+        slot_index = next((i for i,p in enumerate(marimba.get('positions') or [])
+                           if isinstance(p,dict) and p.get('id')==slot_id),0)
+        center = _visual_slot_center(marimba,slot_index)
         element = person_elements.get(pid)
         if element is None:
             element = {
@@ -1202,8 +1221,8 @@ def apply_composition_assignments(cid: int, payload: dict,
                 'name': person.name,
                 'personId': pid,
                 'positionType': slot.get('type') or 'Primera',
-                'x': marimba.get('x', 80),
-                'y': marimba.get('y', 70),
+                'x': center['x'],
+                'y': center['y'],
                 'width': 150,
                 'height': 54,
                 'rotation': marimba.get('rotation', 0),
@@ -1218,6 +1237,9 @@ def apply_composition_assignments(cid: int, payload: dict,
         else:
             element['name'] = person.name
             element['positionType'] = slot.get('type') or element.get('positionType') or 'Primera'
+            center = _visual_slot_center(marimba,slot_index)
+            element['x'] = center['x']
+            element['y'] = center['y']
 
     # Los elementos persona siguen a la propuesta conservando sus ids; las que
     # se quedan sin puesto se retiran del lienzo (no se borra su historial).

@@ -1,7 +1,7 @@
 import {useEffect,useState,useRef,useCallback} from 'react';
 import {api} from '../lib/api';
 import {useComposition,setReadOnly} from '../store/composition';
-import {clientToWorld} from '../lib/layout';
+import {clientToWorld,slotCenter} from '../lib/layout';
 import CanvasEditor from '../components/CanvasEditor';
 import Inspector from '../components/Inspector';
 import AccessibleEditor from '../components/AccessibleEditor';
@@ -50,13 +50,14 @@ function withVisualPeople(raw:any,assignments:any[]=[]){
  const elements=Array.isArray(raw)?raw.map(e=>({...e})):[];
  const people=new Set(elements.filter(e=>e?.type==='person').map(e=>e.personId));
  for(const marimba of elements.filter(e=>e?.type==='marimba')){
-  for(const slot of Array.isArray(marimba.positions)?marimba.positions:[]){
+  for(const [slotIndex,slot] of (Array.isArray(marimba.positions)?marimba.positions:[]).entries()){
    const pid=slot?.personId;
    if(pid==null||people.has(pid))continue;
    const a=assignments.find(x=>x.person_id===pid);
    if(!a)continue;
+   const center=slotCenter(marimba,slotIndex);
    elements.push({id:`legacy-person-${pid}-${slot.id}`,type:'person',name:a.person,
-    personId:pid,positionType:slot.type||a.position||'Primera',x:marimba.x||80,y:marimba.y||70,
+    personId:pid,positionType:slot.type||a.position||'Primera',x:center.x,y:center.y,
     width:150,height:54,rotation:marimba.rotation||0,scaleX:1,scaleY:1,locked:false,
     marimbaId:marimba.id,marimbaPositionId:slot.id});
    people.add(pid);
