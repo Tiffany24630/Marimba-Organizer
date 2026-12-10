@@ -27,7 +27,7 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
       <div key={m.id} className={`mp-row ${selectedId===m.id?'sel':''} ${m.locked?'locked':''}`}>
        <button className="pp-main" onClick={()=>focus(m.id)}
         title="Clic para seleccionarla y centrar la vista en ella">
-        <b>{m.locked?'\u{1F512} ':''}{m.name}</b>
+       <b>{m.locked&&<Icon name="lock"/>}{m.name}</b>
         <small>{m.positions.length} puestos · {occ} ocupados</small>
        </button>
        <button className="pp-act add-position"
@@ -37,7 +37,7 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
        <button className="pp-act lock"
         aria-label={m.locked?`Desbloquear ${m.name}`:`Bloquear ${m.name}`}
         title={m.locked?`${m.name} está bloqueada: clic para desbloquear`:`Bloquear ${m.name} (impide moverla, editar sus puestos y asignar)`}
-        onClick={()=>toggleLock(m.id)}>{m.locked?'\u{1F512}':'\u{1F513}'}</button>
+        onClick={()=>toggleLock(m.id)}><Icon name={m.locked?'lock':'unlock'}/></button>
       </div>
       {addingFor===m.id&&<div className="mp-add-position">
        <input autoFocus value={newPosition} onChange={e=>setNewPosition(e.target.value)} placeholder="Ej. Primera" aria-label={`Nombre del nuevo puesto para ${m.name}`}
@@ -60,7 +60,7 @@ export default function MarimbaPanel({onAddTemplate}:{onAddTemplate:(name:string
        });
        return (
         <div className="mp-group" key={m.id}>
-         <span className="mp-group-name">{m.locked?'\u{1F512} ':''}{m.name}</span>
+         <span className="mp-group-name">{m.locked&&<Icon name="lock"/>}{m.name}</span>
          <div className="chips">
           {Object.keys(byType).map(t=>(
            <button key={t} className={`chip slot ${byType[t].free===0?'full':''}`}

@@ -445,6 +445,7 @@ useEffect(()=>{saveRef.current=save;});
   return (
    <main className="page">
     <header className="proj-head">
+     <div className="proj-head-nav">
      <button onClick={onBack} title="Volver al inicio">← Inicio</button>
      <button title="Renombrar este proyecto"
       onClick={async()=>{
@@ -455,6 +456,7 @@ useEffect(()=>{saveRef.current=save;});
         setData((d:any)=>({...d,project:{...d.project,name:up.name}}));
        }catch(e:any){notify({message:e.message||'No se pudo renombrar el proyecto.',kind:'error'});}
       }}><Icon name="edit"/></button>
+     </div>
      <h1>{data.project.name}</h1>
      {/* 7D: indicador de permiso. Un lector ve el aviso y la interfaz se
          adapta; la seguridad la sigue aplicando el backend. */}

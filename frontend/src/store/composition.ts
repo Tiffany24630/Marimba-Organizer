@@ -498,8 +498,11 @@ export const useComposition=create<State>((set)=>({
  setPositionType:(marimbaId,positionId,type)=>set(s=>{
   const m=s.elements.find(e=>e.id===marimbaId);
   if(!m||m.type!=='marimba'||m.locked)return {};
+  const nextType=type.trim()||m.positions.find(p=>p.id===positionId)?.type||'Primera';
   return step(s,s.elements.map(e=>e.type==='marimba'&&e.id===marimbaId
-   ?{...e,positions:e.positions.map(p=>p.id===positionId?{...p,type:type.trim()||p.type}:p)}:e));
+   ?{...e,positions:e.positions.map(p=>p.id===positionId?{...p,type:nextType}:p)}
+   :e.type==='person'&&e.marimbaId===marimbaId&&e.marimbaPositionId===positionId
+    ?{...e,positionType:nextType}:e));
  }),
  setPersonPositionType:(personElId,type)=>set(s=>{
   const pe=s.elements.find(e=>e.id===personElId);

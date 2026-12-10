@@ -3,6 +3,7 @@ import Numero from './Numero';
 import {useComposition, assignmentError, elementLocked}
   from '../store/composition';
 import type {MarimbaElement, PersonElement} from '../types';
+import CanvasEditor from './CanvasEditor';
 
 /**
  * Fase 7J - ALTERNATIVA ACCESIBLE AL LIENZO DE KONVA.
@@ -151,6 +152,14 @@ return (
      Esta vista hace lo mismo que el lienzo, con el teclado. Los cambios se ven
      al instante en el lienzo y se guardan con el mismo boton «Guardar».
     </p>
+
+    <section className="acc-live-canvas" aria-label="Vista previa en vivo del lienzo">
+     <div className="acc-live-canvas-head">
+      <h3>Vista previa en vivo</h3>
+      <span className="hint">Se actualiza al asignar, retirar o mover marimbas.</span>
+     </div>
+     <CanvasEditor/>
+    </section>
 
     {readOnly&&(
      <p className="hint warn" role="note">

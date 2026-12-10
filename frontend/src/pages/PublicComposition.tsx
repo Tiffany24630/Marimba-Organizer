@@ -4,7 +4,7 @@ import RehearsalView from '../components/RehearsalView';
 import type {Element} from '../types';
 import CanvasEditor from '../components/CanvasEditor';
 import ConfirmProvider from '../components/ConfirmModal';
-import {useComposition} from '../store/composition';
+import {useComposition,setReadOnly} from '../store/composition';
 
 type Datos={name:string;width:number;height:number;
             data:{elements?:Element[]};
@@ -39,6 +39,7 @@ export default function PublicComposition({token}:{token:string}){
  const [guardando,setGuardando]=useState(false);
  const elements=useComposition(s=>s.elements);
  const setElements=useComposition(s=>s.setElements);
+ useEffect(()=>{setReadOnly(false);return()=>setReadOnly(false);},[]);
 
  useEffect(()=>{
   let vivo=true;
