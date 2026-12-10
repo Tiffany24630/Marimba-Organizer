@@ -20,6 +20,8 @@ Reglas que no se negocian:
   inexistente/revocado. `expires_at` jamas sale en la proyeccion publica.
 """
 from datetime import datetime, timezone
+import hashlib
+import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -33,6 +35,13 @@ from app.api.deps import (User, check_csrf, require_user, get_project_access,
                           record_audit, ACCESS_OWNER)
 
 router=APIRouter()
+
+def _public_revision(composition:Composition)->str:
+    payload={'name':composition.name,
+             'data':composition.data or {'elements':[]}}
+    raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,
+                   separators=(',',':')).encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()
 
 # Fase 9J: la politica se lee del entorno UNA vez al importar el modulo
 # (`PUBLIC_LINK_RATE_LIMIT` / `PUBLIC_LINK_RATE_WINDOW_S`, con defecto
@@ -307,6 +316,7 @@ def ver_publico(token:str,request:Request,db:Session=Depends(get_db)):
       'song_name':song.name if song else None,
       'project_name':project.name if project else None,
       'can_edit':link.access_mode=='edit',
+      'revision':_public_revision(c),
     }
 
 @router.patch('/public/compositions/{token}')
@@ -319,12 +329,21 @@ async def editar_publico(token:str,request:Request,db:Session=Depends(get_db)):
                   PublicCompositionLink.revoked_at.is_(None)).first())
     if link is None or _expirado(link) or link.access_mode!='edit':
         raise HTTPException(404,'Enlace no válido.')
-    c=db.get(Composition,link.composition_id)
+    c=(db.query(Composition)
+       .filter(Composition.id==link.composition_id)
+       .with_for_update().first())
     if c is None:
         raise HTTPException(404,'Enlace no válido.')
     body=await request.json()
     if not isinstance(body,dict) or not isinstance(body.get('data'),dict):
         raise HTTPException(422,'El contenido de la composición no es válido.')
+    expected=body.get('revision')
+    current=_public_revision(c)
+    if not isinstance(expected,str) or not expected:
+        raise HTTPException(428,'La composicion necesita una revision para guardarse.')
+    if expected!=current:
+        raise HTTPException(409,'Otro colaborador guardo cambios. Revisa la version actual antes de guardar.',
+                            headers={'X-Composition-Revision':current})
     elements=body['data'].get('elements',[])
     if not isinstance(elements,list) or len(elements)>500:
         raise HTTPException(422,'El lienzo supera el límite permitido.')
@@ -332,4 +351,4 @@ async def editar_publico(token:str,request:Request,db:Session=Depends(get_db)):
     if isinstance(body.get('name'),str) and body['name'].strip():
         c.name=body['name'].strip()[:200]
     db.commit()
-    return {'ok':True,'name':c.name}
+    return {'ok':True,'name':c.name,'revision':_public_revision(c)}

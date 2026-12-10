@@ -8,7 +8,8 @@ import {useComposition,setReadOnly} from '../store/composition';
 
 type Datos={name:string;width:number;height:number;
             data:{elements?:Element[]};
-            song_name:string|null;project_name:string|null;can_edit?:boolean};
+            song_name:string|null;project_name:string|null;can_edit?:boolean;
+            revision?:string};
 
 /**
  * Pagina del enlace PUBLICO de consulta o edicion limitada.
@@ -37,6 +38,7 @@ export default function PublicComposition({token}:{token:string}){
  const [limitado,setLimitado]=useState(false);
  const [editando,setEditando]=useState(false);
  const [guardando,setGuardando]=useState(false);
+ const [conflicto,setConflicto]=useState<Datos|null>(null);
  const elements=useComposition(s=>s.elements);
  const setElements=useComposition(s=>s.setElements);
  useEffect(()=>{setReadOnly(false);return()=>setReadOnly(false);},[]);
@@ -77,11 +79,25 @@ export default function PublicComposition({token}:{token:string}){
   return()=>{vivo=false;window.clearInterval(id);};
  },[token,editando,datos!==null]);
 
- const guardar=async()=>{
+ const guardar=async(revisionOverride?:string)=>{
   setGuardando(true);
-  try{await api.updatePublicComposition(token,{name:datos?.name,data:{elements}});setEditando(false);}
-  catch{setError(true);}
+  try{
+   const r=await api.updatePublicComposition(token,{name:datos?.name,data:{elements},revision:revisionOverride||datos?.revision});
+   setDatos(prev=>prev?{...prev,revision:r.revision||prev.revision}:prev);
+   setConflicto(null);setEditando(false);
+  }catch(e:any){
+   if(e?.status===409){
+    try{setConflicto(await api.publicComposition(token));}
+    catch{setError(true);}
+   }else setError(true);
+  }
   finally{setGuardando(false);}
+ };
+
+ const cargarVersionRemota=()=>{
+  if(!conflicto)return;
+  setDatos(conflicto);setElements(conflicto.data?.elements||[]);
+  setConflicto(null);setEditando(true);
  };
 
  if(limitado){
@@ -126,6 +142,14 @@ export default function PublicComposition({token}:{token:string}){
     {datos.can_edit&&<div className="public-edit-actions">
      {!editando?<button className="primary" onClick={()=>setEditando(true)}>Editar composición</button>
       :<><button className="primary" onClick={()=>void guardar()} disabled={guardando}>{guardando?'Guardando…':'Guardar cambios'}</button><button onClick={()=>setEditando(false)} disabled={guardando}>Cancelar</button></>}
+    </div>}
+    {conflicto&&<div className="public-conflict no-print" role="alert">
+     <strong>Hay cambios nuevos de otro colaborador.</strong>
+     <span>Tus cambios locales se conservaron sin sobrescribirse.</span>
+     <div>
+      <button onClick={cargarVersionRemota} disabled={guardando}>Cargar versión recibida</button>
+      <button className="primary" onClick={()=>void guardar(conflicto.revision)} disabled={guardando}>Conservar mis cambios</button>
+     </div>
     </div>}
    </header>
    {editando&&<div className="public-editor"><CanvasEditor/></div>}

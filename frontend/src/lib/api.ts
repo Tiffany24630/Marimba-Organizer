@@ -29,7 +29,10 @@ async function req(path:string,options:RequestInit={}){
  }catch{
   throw new Error('No se pudo conectar con la API. Verifica que el servicio de Render esté activo y que VITE_API_URL sea /api.');
  }
- if(!r.ok)throw new Error(await r.text());
+ if(!r.ok){
+  const error=Object.assign(new Error(await r.text()),{status:r.status});
+  throw error;
+ }
  return r.json();
 }
 export const api={
