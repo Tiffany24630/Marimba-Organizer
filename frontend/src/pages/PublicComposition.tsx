@@ -11,14 +11,15 @@ type Datos={name:string;width:number;height:number;
             song_name:string|null;project_name:string|null;can_edit?:boolean};
 
 /**
- * Fase 9E - pagina del enlace PUBLICO de solo lectura.
+ * Pagina del enlace PUBLICO de consulta o edicion limitada.
  *
  * Se renderiza SIN sesion y fuera de `App` (ver `App.tsx`): un visitante no
  * debe pasar por el login ni ver la barra de sesion.
  *
  * Decisiones:
- *  - La lectura es un UNICO GET con el token. No hay polling ni websockets:
- *    lo que se ve es el estado PERSISTIDO en el momento de abrir el enlace.
+ *  - La vista consulta periodicamente el estado persistido para que varios
+ *    colaboradores vean los cambios sin recargar. Mientras alguien edita se
+ *    pausa la sincronizacion para no pisar cambios locales sin guardar.
  *  - Cualquier fallo (token inexistente, revocado, composicion borrada,
  *    red caida) muestra el MISMO mensaje: ni el error del servidor ni el
  *    token se reflejan aqui.
@@ -53,6 +54,27 @@ export default function PublicComposition({token}:{token:string}){
   );
   return ()=>{vivo=false;};
  },[token]);
+
+ // Sincronizacion ligera entre colaboradores. El lienzo local ya se actualiza
+ // al instante; este intervalo lleva los guardados de otros navegadores a la
+ // vista actual sin refrescar la pagina. Se pausa durante la edicion local y
+ // vuelve a arrancar al guardar o cancelar.
+ useEffect(()=>{
+  if(!datos||editando)return;
+  let vivo=true;
+  const sincronizar=async()=>{
+   try{
+    const r=await api.publicComposition(token);
+    if(!vivo)return;
+    setDatos(r);
+    setElements(r.data?.elements||[]);
+   }catch{
+    // Mantener la ultima version visible si una consulta puntual falla.
+   }
+  };
+  const id=window.setInterval(()=>void sincronizar(),2000);
+  return()=>{vivo=false;window.clearInterval(id);};
+ },[token,editando,datos!==null]);
 
  const guardar=async()=>{
   setGuardando(true);
@@ -89,11 +111,13 @@ export default function PublicComposition({token}:{token:string}){
  return (
   <ConfirmProvider>
   <main className="pub-page">
-   {/* Aviso de solo lectura. Fuera de la vista de ensayo y NO impreso:
+   {/* Aviso del permiso del enlace. Fuera de la vista de ensayo y NO impreso:
        `pub-page .rehearsal` deja de ser capa superpuesta para que este aviso
        no quede debajo. */}
    <header className="pub-banner no-print">
-    <strong>Solo lectura</strong>
+    <strong className={datos.can_edit?'public-mode-edit':'public-mode-read'}>
+     {datos.can_edit?'Edición compartida':'Solo lectura'}
+    </strong>
     <span>
      {datos.project_name?`${datos.project_name} · `:''}
      {datos.can_edit?'Enlace de edición limitado a esta composición.':'Compartida en modo consulta.'}

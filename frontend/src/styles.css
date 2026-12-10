@@ -624,6 +624,8 @@
   font-size:13px}
 .pub-banner strong{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 .pub-banner span{color:#d1d5db}
+.pub-banner .public-mode-edit{color:#bbf7d0}
+.pub-banner .public-mode-read{color:#f9fafb}
 .pub-page .rehearsal{position:static;z-index:auto;inset:auto}
 .pub-error{max-width:640px;margin:56px auto;padding:0 20px}
 .pub-error h1{margin-bottom:10px}
