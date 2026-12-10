@@ -359,7 +359,16 @@ async def editar_en_vivo(token:str,websocket:WebSocket,db:Session=Depends(get_db
           'can_edit':link.access_mode=='edit'})
         while True:
             payload=await websocket.receive_json()
-            if not isinstance(payload,dict) or payload.get('type')!='patch':
+            if not isinstance(payload,dict):
+                continue
+            if payload.get('type')=='presence':
+                await _broadcast_live(composition.id,{
+                  'type':'presence','source':payload.get('source','remote'),
+                  'client_id':str(payload.get('client_id',''))[:80],
+                  'name':str(payload.get('name','Colaborador'))[:40],
+                  'x':payload.get('x'),'y':payload.get('y')})
+                continue
+            if payload.get('type')!='patch':
                 continue
             if link.access_mode!='edit':
                 continue

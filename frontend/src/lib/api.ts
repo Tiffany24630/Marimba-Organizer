@@ -14,6 +14,14 @@ export function publicCompositionSocket(token:string):WebSocket{
  return new WebSocket(`${base}/public/compositions/${encodeURIComponent(token)}/live`);
 }
 
+export function compositionSocket(id:number):WebSocket{
+ const configured=import.meta.env.VITE_WS_URL||'';
+ const base=configured||(API.startsWith('/')
+  ?(import.meta.env.MODE==='production'?'wss://marimba-organizer-api.onrender.com/api':window.location.origin.replace(/^http/,'ws')+API)
+  :API.replace(/^http/,'ws'));
+ return new WebSocket(`${base}/compositions/${id}/live`);
+}
+
 // Fase 7C: la sesion viaja en una cookie HttpOnly, asi que el navegador debe
 // enviarla (`credentials:'include'`) y las peticiones que cambian estado deben
 // llevar el token anti-CSRF en una cabecera. El token se lee de la cookie
@@ -40,7 +48,14 @@ async function req(path:string,options:RequestInit={}){
   throw new Error('No se pudo conectar con la API. Verifica que el servicio de Render esté activo y que VITE_API_URL sea /api.');
  }
  if(!r.ok){
-  const error=Object.assign(new Error(await r.text()),{status:r.status});
+ const raw=await r.text();
+ let message=raw;
+ try{
+  const parsed=JSON.parse(raw);
+  if(typeof parsed?.detail==='string')message=parsed.detail;
+  else if(typeof parsed?.message==='string')message=parsed.message;
+ }catch{/* El backend tambien puede devolver texto plano. */}
+ const error=Object.assign(new Error(message||`Error HTTP ${r.status}`),{status:r.status});
   throw error;
  }
  return r.json();
@@ -111,7 +126,7 @@ export const api={
  // No crea marimbas ni persiste nada: es una previsualizacion.
  proposeOnComposition:(songId:number)=>req(`/songs/${songId}/propose-on-composition`,{method:'POST'}),
  // Acepta la propuesta: cambia solo asignaciones y guarda una composicion nueva.
- applyAssignments:(compositionId:number,payload:{assignments:{slot_id:string;person_id:number|null}[];name?:string})=>req(`/compositions/${compositionId}/apply-assignments`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
+ applyAssignments:(compositionId:number,payload:{assignments:{slot_id:string;person_id:number|null}[];name?:string;target?:'current'|'new'})=>req(`/compositions/${compositionId}/apply-assignments`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
   // --- Fase 9C: historial PERSISTENTE de versiones ---
   // A diferencia del undo/redo del navegador, esto sobrevive a recargar.
   compositionVersions:(cid:number)=>req(`/compositions/${cid}/versions`),

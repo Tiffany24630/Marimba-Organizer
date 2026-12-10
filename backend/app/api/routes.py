@@ -1,13 +1,13 @@
 import unicodedata,re,math
 from uuid import uuid4
-from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
+from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from app.db.session import get_db, engine
 from app.models import (Project,Person,Position,Song,SongAssignment,MarimbaTemplate,
-                        Composition,CompositionVersion)
+                        Composition,CompositionVersion,Session as UserSession)
 from app.api.deps import (User, require_user, check_csrf, check_admin, owned_project,
                           owner_project,
                           owned_song, owned_composition, owned_person,
@@ -25,8 +25,73 @@ from app.services.suggestions.engine_a import (get_previous_song, slots_from_com
                                                get_previous_assignment_map)
 from app.services.suggestions.positions import canonical
 from app.services.suggestions.optimizer import COSTOS, optimize_proposals
+from app.core.security import token_fingerprint
+from datetime import datetime, timezone
+import asyncio
 
 router=APIRouter()
+
+# Salas de colaboración para composiciones privadas. El estado persistido sigue
+# siendo la fuente de verdad; la sala solo distribuye parches y presencia.
+_composition_live:dict[int,set[WebSocket]]={}
+_composition_live_lock=asyncio.Lock()
+
+async def _broadcast_composition(cid:int,message:dict,skip:WebSocket|None=None):
+    peers=list(_composition_live.get(cid,set()))
+    for peer in peers:
+        if peer is skip: continue
+        try: await peer.send_json(message)
+        except Exception: _composition_live.get(cid,set()).discard(peer)
+
+@router.websocket('/compositions/{cid}/live')
+async def composition_live(cid:int, websocket:WebSocket):
+    await websocket.accept()
+    db=next(get_db())
+    peer=None
+    try:
+        token=websocket.cookies.get('marimba_session')
+        sess=db.query(UserSession).filter(UserSession.token_hash==token_fingerprint(token or '')).first()
+        if not sess or sess.revoked or (sess.expires_at and sess.expires_at <= datetime.now(timezone.utc)):
+            await websocket.close(code=4401); return
+        user=db.get(User,sess.user_id)
+        comp=readable_composition(cid,user,db)
+        access=get_project_access(comp.project_id,user,db)
+        peer=websocket
+        async with _composition_live_lock:
+            _composition_live.setdefault(cid,set()).add(peer)
+        await websocket.send_json({'type':'state','source':'server','revision':comp.updated_at.isoformat() if comp.updated_at else '',
+                                   'data':comp.data or {},'name':comp.name})
+        await _broadcast_composition(cid,{'type':'presence','source':'server','client_id':str(user.id),'name':user.name,'online':True},websocket)
+        while True:
+            message=await websocket.receive_json()
+            if message.get('type')=='presence':
+                await _broadcast_composition(cid,{**message,'source':str(user.id),'name':user.name},websocket)
+                continue
+            if message.get('type') not in ('patch','remove') or access not in ('owner','editor'): continue
+            patch=message.get('element')
+            removed_id=message.get('id') if message.get('type')=='remove' else None
+            if message.get('type')=='remove' and removed_id:
+                current=list((comp.data or {}).get('elements') or [])
+                comp.data={**(comp.data or {}),'elements':[e for e in current if str(e.get('id'))!=str(removed_id)]}
+                db.commit(); db.refresh(comp)
+                await _broadcast_composition(cid,{'type':'remove','source':str(user.id),'id':removed_id,'revision':comp.updated_at.isoformat() if comp.updated_at else ''},websocket)
+                continue
+            if not isinstance(patch,dict) or not patch.get('id'): continue
+            current=list((comp.data or {}).get('elements') or [])
+            by_id={str(e.get('id')):e for e in current if isinstance(e,dict) and e.get('id')}
+            by_id[str(patch['id'])]=patch
+            comp.data={**(comp.data or {}),'elements':list(by_id.values())}
+            db.commit(); db.refresh(comp)
+            await _broadcast_composition(cid,{'type':'patch','source':str(user.id),'element':patch,'revision':comp.updated_at.isoformat() if comp.updated_at else ''},websocket)
+    except WebSocketDisconnect: pass
+    except Exception:
+        try: await websocket.close(code=1011)
+        except Exception: pass
+    finally:
+        if peer:
+            _composition_live.get(cid,set()).discard(peer)
+            await _broadcast_composition(cid,{'type':'presence','source':'server','client_id':str(getattr(locals().get('user',None),'id','')),'online':False},peer)
+        db.close()
 
 def obj(x):
     return {c.name:getattr(x,c.name) for c in x.__table__.columns}
@@ -1269,11 +1334,20 @@ def apply_composition_assignments(cid: int, payload: dict,
                 e.pop('marimbaPositionId', None)
         final.append(e)
 
-    nueva = Composition(project_id=comp.project_id, song_id=comp.song_id,
-                        name=payload.get('name') or comp.name,
-                        width=comp.width, height=comp.height,
-                        data={'elements': final})
-    db.add(nueva)
+    target=payload.get('target','new')
+    if target not in ('current','new'):
+        raise HTTPException(400,'El destino debe ser current o new.')
+    if target=='current':
+        nueva=comp
+        nueva.data={'elements':final}
+        if isinstance(payload.get('name'),str) and payload['name'].strip():
+            nueva.name=payload['name'].strip()[:200]
+    else:
+        nueva = Composition(project_id=comp.project_id, song_id=comp.song_id,
+                            name=payload.get('name') or comp.name,
+                            width=comp.width, height=comp.height,
+                            data={'elements': final})
+        db.add(nueva)
     db.commit()
     db.refresh(nueva)
     # 7D: auditoria de la accion persistente.
