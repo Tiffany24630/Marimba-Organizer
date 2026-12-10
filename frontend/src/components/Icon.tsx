@@ -1,4 +1,4 @@
-type IconName='edit'|'trash'|'lock'|'unlock'|'warning'|'close'|'check'|'menu'|'home'|'user'|'settings'|'logout'|'undo'|'redo'|'plus'|'minus'|'maximize'|'arrow-up'|'arrow-down'|'arrow-left'|'arrow-right';
+type IconName='edit'|'trash'|'lock'|'unlock'|'warning'|'close'|'check'|'menu'|'home'|'user'|'settings'|'logout'|'undo'|'redo'|'plus'|'minus'|'maximize'|'search'|'arrow-up'|'arrow-down'|'arrow-left'|'arrow-right';
 export default function Icon({name,size=16}:{name:IconName;size?:number}){
  const common={width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round' as const,strokeLinejoin:'round' as const,ariaHidden:true};
  if(name==='edit')return <svg {...common}><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>;
@@ -16,6 +16,7 @@ export default function Icon({name,size=16}:{name:IconName;size?:number}){
  if(name==='plus')return <svg {...common}><path d="M12 5v14M5 12h14"/></svg>;
  if(name==='minus')return <svg {...common}><path d="M5 12h14"/></svg>;
  if(name==='maximize')return <svg {...common}><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/></svg>;
+ if(name==='search')return <svg {...common}><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>;
  if(name==='arrow-up')return <svg {...common}><path d="m5 12 7-7 7 7M12 5v14"/></svg>;
  if(name==='arrow-down')return <svg {...common}><path d="m5 12 7 7 7-7M12 19V5"/></svg>;
  if(name==='arrow-left')return <svg {...common}><path d="m12 5-7 7 7 7M5 12h14"/></svg>;

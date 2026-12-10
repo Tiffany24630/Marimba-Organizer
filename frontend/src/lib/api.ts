@@ -7,7 +7,9 @@ const API=import.meta.env.VITE_API_URL||
 export function publicCompositionSocket(token:string):WebSocket{
  const configured=import.meta.env.VITE_WS_URL||'';
  const base=configured||(API.startsWith('/')
-  ?window.location.origin.replace(/^http/,'ws')+API
+  ?(import.meta.env.MODE==='production'
+    ?'wss://marimba-organizer-api.onrender.com/api'
+    :window.location.origin.replace(/^http/,'ws')+API)
   :API.replace(/^http/,'ws'));
  return new WebSocket(`${base}/public/compositions/${encodeURIComponent(token)}/live`);
 }

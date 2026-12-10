@@ -683,7 +683,7 @@ useEffect(()=>{saveRef.current=save;});
        ))}
       </div>
       <button className="icon toggle-btn" id="toggle-inspector" aria-label="Abrir inspector" title="Abrir inspector"
-       onClick={()=>setShowInspector(v=>!v)}>🔍</button>
+       onClick={()=>setShowInspector(v=>!v)}><Icon name="search"/></button>
      </div>
      {sideTab==='personas'&&(
       <div className="side-scroll">
