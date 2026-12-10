@@ -10,6 +10,7 @@ type Datos={name:string;width:number;height:number;
             data:{elements?:Element[]};
             song_name:string|null;project_name:string|null;can_edit?:boolean;
             revision?:string};
+type Presence={client_id:string;name:string;x:number;y:number;seen:number};
 
 /**
  * Pagina del enlace PUBLICO de consulta o edicion limitada.
@@ -39,6 +40,8 @@ export default function PublicComposition({token}:{token:string}){
  const [guardando,setGuardando]=useState(false);
  const [conflicto,setConflicto]=useState<Datos|null>(null);
  const [conexion,setConexion]=useState<'conectando'|'conectado'|'desconectado'>('conectando');
+ const [colaboradores,setColaboradores]=useState<Record<string,Presence>>({});
+ const editorRef=useRef<HTMLDivElement>(null);
  const socketRef=useRef<WebSocket|null>(null);
  const clientId=useRef(`cliente-${Math.random().toString(36).slice(2)}`);
  const lastElements=useRef<Element[]>([]);
@@ -70,10 +73,17 @@ export default function PublicComposition({token}:{token:string}){
   let socket:WebSocket;
   try{socket=publicCompositionSocket(token);}catch{setConexion('desconectado');return;}
   socketRef.current=socket;setConexion('conectando');
-  socket.onopen=()=>{if(vivo)setConexion('conectado');};
+  socket.onopen=()=>{if(vivo){setConexion('conectado');socket.send(JSON.stringify({type:'presence',source:clientId.current,client_id:clientId.current,name:'Colaborador'}));}};
   socket.onmessage=(event)=>{
    try{
     const message=JSON.parse(event.data) as {type?:string;source?:string;data?:{elements?:Element[]};revision?:string;name?:string};
+    if(message.type==='presence'){
+     if(message.source===clientId.current)return;
+     const id=String((message as any).client_id||'');
+     if(!id)return;
+     setColaboradores(prev=>({...prev,[id]:{client_id:id,name:String((message as any).name||'Colaborador'),x:Number((message as any).x)||0,y:Number((message as any).y)||0,seen:Date.now()}}));
+     return;
+    }
     if(message.type!=='state')return;
     const incoming=message.data?.elements||[];
     lastElements.current=incoming;
@@ -87,6 +97,24 @@ export default function PublicComposition({token}:{token:string}){
   socket.onclose=()=>{if(vivo)setConexion('desconectado');};
   return()=>{vivo=false;if(socketRef.current===socket)socketRef.current=null;socket.close();};
  },[token,datos!==null]);
+
+ useEffect(()=>{
+  if(conexion!=='conectado')return;
+  const id=window.setInterval(()=>{
+   const socket=socketRef.current;
+   if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'presence',source:clientId.current,client_id:clientId.current,name:'Colaborador'}));
+   const cutoff=Date.now()-10000;
+   setColaboradores(prev=>Object.fromEntries(Object.entries(prev).filter(([,p])=>p.seen>cutoff)));
+  },4000);
+  return()=>window.clearInterval(id);
+ },[conexion]);
+
+ const emitirPresencia=(event:any)=>{
+  const socket=socketRef.current;const host=editorRef.current;
+  if(!host||socket?.readyState!==WebSocket.OPEN)return;
+  const rect=host.getBoundingClientRect();
+  socket.send(JSON.stringify({type:'presence',source:clientId.current,client_id:clientId.current,name:'Colaborador',x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height}));
+ };
 
  useEffect(()=>{
   if(!editando||!datos||conexion!=='conectado')return;
@@ -184,7 +212,7 @@ export default function PublicComposition({token}:{token:string}){
      {datos.project_name?`${datos.project_name} · `:''}
      {datos.can_edit?'Edición sincronizada en tiempo real.':'Compartida en modo consulta.'}
     </span>
-    {datos.can_edit&&<small className="live-status"> · {conexion==='conectado'?'Conectado':conexion==='conectando'?'Conectando…':'Desconectado'}</small>}
+    {datos.can_edit&&<small className="live-status"> · {conexion==='conectado'?'Conectado':conexion==='conectando'?'Conectando…':'Desconectado'} · {Object.keys(colaboradores).length+1} en línea</small>}
     {datos.can_edit&&<div className="public-edit-actions">
      {!editando?<button className="primary" onClick={()=>setEditando(true)}>Editar composición</button>
       :<><button className="primary" onClick={()=>void guardar()} disabled={guardando}>{guardando?'Guardando…':'Guardar cambios'}</button><button onClick={()=>setEditando(false)} disabled={guardando}>Cancelar</button></>}
@@ -198,7 +226,10 @@ export default function PublicComposition({token}:{token:string}){
      </div>
     </div>}
    </header>
-   {editando&&<div className="public-editor"><CanvasEditor/></div>}
+   {editando&&<div className="public-editor" ref={editorRef} onPointerMove={emitirPresencia}>
+    <CanvasEditor/>
+    {Object.values(colaboradores).map(peer=><span key={peer.client_id} className="live-cursor" style={{left:`${Math.max(0,Math.min(100,peer.x*100))}%`,top:`${Math.max(0,Math.min(100,peer.y*100))}%`}} title={`${peer.name} está editando`}><i/> {peer.name}</span>)}
+   </div>}
    <div className={editando?'public-view-hidden':''}>
    <RehearsalView elements={elements} compName={datos.name}
      songName={datos.song_name} kicker="Composición compartida"/>

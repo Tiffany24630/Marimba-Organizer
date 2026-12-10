@@ -162,7 +162,7 @@ export default function PersonPanel({projectId,onDeleted}:{projectId?:number;onD
    <p className="hint">
     {slotLabel
      ?<>Puesto seleccionado: <strong>{slotLabel}</strong>. Pulsa el botón de asignación de una persona para asignarla o reemplazarla.</>
-     :<>Clic para seleccionar · arrastra al lienzo para asignar · con el dedo: toca un puesto y luego el botón de asignación.</>}
+     :<>Selecciona una persona para ver sus acciones.<br/>Para asignarla con el ratón, arrástrala hasta un puesto.<br/>En pantalla táctil, toca primero el puesto y después pulsa el botón de asignación.</>}
    </p>
    <p className="hint"><Icon name="trash"/> quita solo de esta composición (se deshace con Ctrl+Z) · quita del proyecto (borra sus asignaciones y no se deshace).</p>
    {persons.length===0&&<p className="hint">Aún no hay personas en el lienzo. Usa «＋ Persona» o personas de la pieza.</p>}

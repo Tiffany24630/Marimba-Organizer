@@ -223,6 +223,9 @@ export default function Dashboard({open}:{open:(id:number,mode?:'import'|'form')
         <div className="project" key={p.id}>
          <button className="project-open" onClick={()=>open(p.id)}>
           <strong>{p.name}</strong>
+          <span className={`project-ownership ${p.shared_with_me?'shared':'owned'}`}>
+           {p.shared_with_me?'Compartido contigo':'Propio'}
+          </span>
           <small>{p.source_filename||'Proyecto manual'}</small>
          </button>
          <div className="project-btns">

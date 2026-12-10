@@ -36,6 +36,7 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
  const [busy,setBusy]=useState(false);
  const [applying,setApplying]=useState(false);
  const [error,setError]=useState('');
+ const [target,setTarget]=useState<'current'|'new'>('new');
 
  const calcular=async()=>{
   setBusy(true); setError('');
@@ -54,7 +55,7 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
    const assignments=data.slots
     .map(f=>({slot_id:f.slot_id,person_id:f.proposed_person_id}));
    const comp=await api.applyAssignments(data.composition_id,{
-    assignments, name:`${songName} - propuesta`});
+    assignments, target, name:target==='new'?`${songName} - propuesta`:songName});
    setData(null);
    onApplied(comp);
   }catch(e:any){ setError(e?.message||'No se pudo aplicar la propuesta.'); }
@@ -122,8 +123,13 @@ export default function ProposalPreview({songId,songName,hasMarimbas,onApplied}:
    )}
 
    <div className="proposal-actions">
+    <fieldset className="proposal-target">
+     <legend>¿Dónde aplicar los cambios?</legend>
+     <label><input type="radio" name="proposal-target" checked={target==='current'} onChange={()=>setTarget('current')}/> Actualizar esta composición</label>
+     <label><input type="radio" name="proposal-target" checked={target==='new'} onChange={()=>setTarget('new')}/> Crear una nueva versión</label>
+    </fieldset>
     <button className="primary" onClick={aplicar} disabled={applying||data.slots.length===0}>
-     {applying?'Aplicando…':`Aceptar y crear composición (${data.changed})`}
+     {applying?'Aplicando…':target==='current'?`Aplicar en esta composición (${data.changed})`:`Crear nueva versión (${data.changed})`}
     </button>{' '}
     <button onClick={calcular} disabled={busy}>Recalcular</button>{' '}
     <button onClick={descartar} disabled={applying}>Rechazar propuesta</button>

@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef,useCallback} from 'react';
-import {api} from '../lib/api';
+import {api,compositionSocket} from '../lib/api';
 import {useComposition,setReadOnly} from '../store/composition';
 import {clientToWorld,slotCenter} from '../lib/layout';
 import CanvasEditor from '../components/CanvasEditor';
@@ -117,6 +117,60 @@ export default function Project({id,onBack,initialMode}:{id:number;onBack:()=>vo
   markClean,
   markDirty,
  }=useComposition();
+
+ const liveSocket=useRef<WebSocket|null>(null);
+ const liveClient=useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`);
+ const liveLast=useRef<any[]>([]);
+ const [livePeers,setLivePeers]=useState<Record<string,{name:string;x:number;y:number;seen:number}>>({});
+ const [liveState,setLiveState]=useState<'connecting'|'connected'|'offline'>('offline');
+
+ // Colaboración autenticada: cada composición tiene una sala propia. Los
+ // cambios se guardan en el servidor al llegar y se reflejan sin recargar.
+ useEffect(()=>{
+  liveSocket.current?.close();
+  setLivePeers({});
+  if(!compId){setLiveState('offline');return;}
+  const ws=compositionSocket(compId); liveSocket.current=ws; setLiveState('connecting');
+  ws.onopen=()=>{setLiveState('connected'); ws.send(JSON.stringify({type:'presence',client_id:liveClient.current,x:0,y:0}));};
+  ws.onclose=()=>setLiveState('offline');
+  ws.onerror=()=>setLiveState('offline');
+  ws.onmessage=(ev)=>{
+   let msg:any; try{msg=JSON.parse(ev.data)}catch{return;}
+   if(msg.type==='state'){
+    const incoming=withVisualPeople(msg.data?.elements||[],song?.assignments||[]);
+    liveLast.current=incoming; setElements(incoming); if(msg.name)setCompName(msg.name); return;
+   }
+   if(msg.type==='patch'&&msg.element){
+    const next=[...useComposition.getState().elements]; const i=next.findIndex((e:any)=>e.id===msg.element.id);
+    if(i>=0)next[i]=msg.element; else next.push(msg.element);
+    liveLast.current=next; setElements(next); return;
+   }
+   if(msg.type==='remove'&&msg.id){
+    const next=useComposition.getState().elements.filter((e:any)=>e.id!==msg.id);
+    liveLast.current=next; setElements(next); return;
+   }
+   if(msg.type==='presence'&&msg.client_id&&msg.client_id!==liveClient.current){
+    if(msg.online===false){setLivePeers(p=>{const n={...p};delete n[msg.client_id];return n;});}
+    else setLivePeers(p=>({...p,[msg.client_id]:{name:msg.name||'Colaborador',x:Number(msg.x)||0,y:Number(msg.y)||0,seen:Date.now()}}));
+   }
+  };
+  return()=>{ws.close();liveSocket.current=null;setLivePeers({});};
+ },[compId,setElements]);
+
+ useEffect(()=>{
+  if(!compId||readOnly||!liveSocket.current||liveSocket.current.readyState!==WebSocket.OPEN)return;
+  const previous=liveLast.current; const old=new Map(previous.map((e:any)=>[e.id,JSON.stringify(e)]));
+  for(const element of elements){if(old.get(element.id)!==JSON.stringify(element))liveSocket.current.send(JSON.stringify({type:'patch',client_id:liveClient.current,element}));}
+  for(const element of previous){if(!elements.some((e:any)=>e.id===element.id))liveSocket.current.send(JSON.stringify({type:'remove',client_id:liveClient.current,id:element.id}));}
+  liveLast.current=elements;
+ },[elements,compId,readOnly]);
+
+ const emitLivePointer=(ev:React.PointerEvent<HTMLElement>)=>{
+  const ws=liveSocket.current; if(!ws||ws.readyState!==WebSocket.OPEN)return;
+  const r=ev.currentTarget.getBoundingClientRect();
+  ws.send(JSON.stringify({type:'presence',client_id:liveClient.current,x:(ev.clientX-r.left)/r.width,y:(ev.clientY-r.top)/r.height}));
+ };
+ useEffect(()=>{const t=window.setInterval(()=>setLivePeers(p=>Object.fromEntries(Object.entries(p).filter(([,v])=>Date.now()-v.seen<10000))),4000);return()=>window.clearInterval(t)},[]);
 
  const canUndo=history.length>0;
  const canRedo=future.length>0;
@@ -592,6 +646,7 @@ useEffect(()=>{saveRef.current=save;});
     </div>
 
     <div className="status-container">
+     {compId!=null&&<span className={`live-status ${liveState}`} title="Estado de la colaboración">{liveState==='connected'?`En vivo · ${Object.keys(livePeers).length+1} en línea`:liveState==='connecting'?'Conectando…':'Sin conexión en vivo'}</span>}
      {saveStatus==='saving'&&(
       <span className="status-badge saving">Guardando...</span>
      )}
@@ -724,7 +779,9 @@ useEffect(()=>{saveRef.current=save;});
         <ProposalPreview songId={openSongId} songName={songRow.name}
           hasMarimbas={elements.some(e=>e.type==='marimba')}
          onApplied={(comp:any)=>{
-          setData((d:any)=>d?{...d,compositions:[...(d?.compositions||[]),comp]}:d);
+          setData((d:any)=>d?{...d,compositions:(d.compositions||[]).some((x:any)=>x.id===comp.id)
+            ?d.compositions.map((x:any)=>x.id===comp.id?comp:x)
+            :[...(d.compositions||[]),comp]}:d);
            // Defensa adicional de UI: una respuesta antigua o incompleta del
            // backend nunca debe vaciar el lienzo que el usuario ya tenía.
            const proposedElements=Array.isArray(comp?.data?.elements)&&comp.data.elements.length>0
@@ -773,9 +830,10 @@ useEffect(()=>{saveRef.current=save;});
      )}
     </aside>
     <div className={`splitter ${resizing==='left'?'dragging':''}`} onMouseDown={()=>setResizing('left')} onTouchStart={()=>setResizing('left')} title="Arrastra para cambiar el ancho" aria-hidden="true"></div>
-    <section className="canvas-panel" onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+    <section className="canvas-panel" onPointerMove={emitLivePointer} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
     <div className={`dropzone ${dropActive?'active':''}`} aria-hidden={!dropActive}>Suelta para asignar a un puesto</div>
     <CanvasEditor/>
+    {Object.entries(livePeers).map(([key,p])=><span key={key} className="live-cursor" style={{left:`${p.x*100}%`,top:`${p.y*100}%`}}><i/> {p.name}</span>)}
    </section>
     <div className={`splitter right ${resizing==='right'?'dragging':''}`} onMouseDown={()=>setResizing('right')} onTouchStart={()=>setResizing('right')} title="Arrastra para cambiar el ancho del inspector" aria-hidden="true"></div>
  <Inspector detectedPositions={detected} drawerOpen={showInspector} onDrawerToggle={setShowInspector} width={inspectorW}/>
