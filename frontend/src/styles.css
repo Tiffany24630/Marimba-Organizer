@@ -627,6 +627,7 @@
 .pub-banner span{color:#d1d5db}
 .pub-banner .public-mode-edit{color:#bbf7d0}
 .pub-banner .public-mode-read{color:#f9fafb}
+.live-status{color:#bbf7d0;font-size:12px;font-weight:600}
 .public-conflict{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:8px 10px;border:1px solid #f59e0b;border-radius:8px;background:#4a2d0c;color:#ffedd5}
 .public-conflict span{color:#fed7aa}
 .public-conflict div{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}

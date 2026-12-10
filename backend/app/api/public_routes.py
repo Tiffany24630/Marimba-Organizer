@@ -22,7 +22,8 @@ Reglas que no se negocian:
 from datetime import datetime, timezone
 import hashlib
 import json
-from fastapi import APIRouter, Depends, HTTPException, Request
+import asyncio
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -35,6 +36,8 @@ from app.api.deps import (User, check_csrf, require_user, get_project_access,
                           record_audit, ACCESS_OWNER)
 
 router=APIRouter()
+_live_rooms:dict[int,set[WebSocket]]={}
+_live_rooms_lock=asyncio.Lock()
 
 def _public_revision(composition:Composition)->str:
     payload={'name':composition.name,
@@ -42,6 +45,20 @@ def _public_revision(composition:Composition)->str:
     raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,
                    separators=(',',':')).encode('utf-8')
     return hashlib.sha256(raw).hexdigest()
+
+async def _broadcast_live(composition_id:int,message:dict):
+    async with _live_rooms_lock:
+        clients=list(_live_rooms.get(composition_id,set()))
+    stale=[]
+    for client in clients:
+        try:
+            await client.send_json(message)
+        except Exception:
+            stale.append(client)
+    if stale:
+        async with _live_rooms_lock:
+            room=_live_rooms.get(composition_id,set())
+            for client in stale: room.discard(client)
 
 # Fase 9J: la politica se lee del entorno UNA vez al importar el modulo
 # (`PUBLIC_LINK_RATE_LIMIT` / `PUBLIC_LINK_RATE_WINDOW_S`, con defecto
@@ -319,6 +336,67 @@ def ver_publico(token:str,request:Request,db:Session=Depends(get_db)):
       'revision':_public_revision(c),
     }
 
+@router.websocket('/public/compositions/{token}/live')
+async def editar_en_vivo(token:str,websocket:WebSocket,db:Session=Depends(get_db)):
+    """Canal de colaboracion en vivo para una composicion publica."""
+    link=(db.query(PublicCompositionLink)
+          .filter(PublicCompositionLink.token_hash==token_fingerprint(token),
+                  PublicCompositionLink.revoked_at.is_(None)).first())
+    if link is None or _expirado(link):
+        await websocket.close(code=1008)
+        return
+    composition=db.get(Composition,link.composition_id)
+    if composition is None:
+        await websocket.close(code=1008)
+        return
+    await websocket.accept()
+    async with _live_rooms_lock:
+        _live_rooms.setdefault(composition.id,set()).add(websocket)
+    try:
+        await websocket.send_json({'type':'state','source':'server',
+          'name':composition.name,'data':composition.data or {'elements':[]},
+          'revision':_public_revision(composition),
+          'can_edit':link.access_mode=='edit'})
+        while True:
+            payload=await websocket.receive_json()
+            if not isinstance(payload,dict) or payload.get('type')!='patch':
+                continue
+            if link.access_mode!='edit':
+                continue
+            changed=payload.get('elements',[])
+            removed=payload.get('removed',[])
+            if not isinstance(changed,list) or not isinstance(removed,list):
+                continue
+            composition=(db.query(Composition)
+                         .filter(Composition.id==link.composition_id)
+                         .with_for_update().first())
+            if composition is None: break
+            current=list((composition.data or {}).get('elements',[]))
+            by_id={e.get('id'):e for e in current if isinstance(e,dict) and e.get('id')}
+            for item in changed:
+                if isinstance(item,dict) and item.get('id'):
+                    by_id[item['id']]=item
+            for item_id in removed:
+                if isinstance(item_id,str): by_id.pop(item_id,None)
+            merged=[e for e in current if isinstance(e,dict) and e.get('id') in by_id]
+            existing={e.get('id') for e in merged}
+            merged.extend(e for key,e in by_id.items() if key not in existing)
+            if len(merged)>500: continue
+            composition.data={'elements':merged}
+            db.commit()
+            await _broadcast_live(composition.id,{
+              'type':'state','source':payload.get('source','remote'),
+              'name':composition.name,'data':composition.data,
+              'revision':_public_revision(composition),
+              'can_edit':True})
+    except (WebSocketDisconnect,RuntimeError):
+        pass
+    finally:
+        async with _live_rooms_lock:
+            room=_live_rooms.get(link.composition_id,set())
+            room.discard(websocket)
+            if not room: _live_rooms.pop(link.composition_id,None)
+
 @router.patch('/public/compositions/{token}')
 async def editar_publico(token:str,request:Request,db:Session=Depends(get_db)):
     """Guarda solo el lienzo de una composición con enlace de edición."""
@@ -351,4 +429,8 @@ async def editar_publico(token:str,request:Request,db:Session=Depends(get_db)):
     if isinstance(body.get('name'),str) and body['name'].strip():
         c.name=body['name'].strip()[:200]
     db.commit()
-    return {'ok':True,'name':c.name,'revision':_public_revision(c)}
+    revision=_public_revision(c)
+    await _broadcast_live(c.id,{
+      'type':'state','source':'manual-save','name':c.name,
+      'data':c.data or {'elements':[]},'revision':revision,'can_edit':True})
+    return {'ok':True,'name':c.name,'revision':revision}

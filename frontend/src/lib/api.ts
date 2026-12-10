@@ -4,6 +4,14 @@
 const API=import.meta.env.VITE_API_URL||
  (import.meta.env.MODE==='production'?'/api':'http://localhost:8000/api');
 
+export function publicCompositionSocket(token:string):WebSocket{
+ const configured=import.meta.env.VITE_WS_URL||'';
+ const base=configured||(API.startsWith('/')
+  ?window.location.origin.replace(/^http/,'ws')+API
+  :API.replace(/^http/,'ws'));
+ return new WebSocket(`${base}/public/compositions/${encodeURIComponent(token)}/live`);
+}
+
 // Fase 7C: la sesion viaja en una cookie HttpOnly, asi que el navegador debe
 // enviarla (`credentials:'include'`) y las peticiones que cambian estado deben
 // llevar el token anti-CSRF en una cabecera. El token se lee de la cookie
