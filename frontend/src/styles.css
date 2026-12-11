@@ -396,10 +396,11 @@
 .app-notice{position:fixed;right:22px;bottom:22px;z-index:300;display:flex;align-items:center;gap:14px;max-width:min(460px,calc(100vw - 44px));padding:13px 15px;border-radius:12px;background:#17351c;color:#fff;box-shadow:0 12px 30px #0003;font-size:13px;line-height:1.4}.app-notice.error{background:#7f1d1d}.app-notice button{min-width:28px;padding:3px 7px;background:transparent;color:#fff;font-size:18px}
 .confirm-overlay{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:24px;background:rgba(15,23,42,.48);backdrop-filter:blur(2px)}
 .confirm-card{width:min(520px,100%);max-height:min(90vh,620px);overflow:auto;padding:24px;border:1px solid #dbe3dc;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.28)}
+.confirm-card:not(.prompt-card){width:min(480px,100%);padding:22px}
 .confirm-title{margin:0 0 10px;color:#172235;font-size:20px;line-height:1.25}
 .confirm-message{margin:0;color:#475569;line-height:1.55;white-space:pre-line}
 .confirm-card input{width:100%;min-height:44px;margin-top:16px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px}
-.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
 .confirm-actions button{min-width:110px;min-height:44px}
 @media(max-width:560px){.confirm-overlay{padding:14px}.confirm-card{padding:18px}.confirm-actions{justify-content:stretch}.confirm-actions button{flex:1 1 140px}}
 .auth-card h1{font-size:20px;margin:0}
@@ -744,6 +745,8 @@
 @media(max-width:760px){.profile-password-grid{grid-template-columns:1fr}}
 [data-theme="dark"] .tpl-card,[data-theme="dark"] .marimba-panel .pp-item,[data-theme="dark"] .marimba-panel .mp-row{background:#1d2a3d;border-color:#40516a;color:#e5edf5}
 [data-theme="dark"] .tpl-card strong,[data-theme="dark"] .tpl-card b,[data-theme="dark"] .marimba-panel b{color:#f1f5f9}
+[data-theme="dark"] .tpl-editor{background:#172235;border-color:#40516a;color:#e5edf5}
+[data-theme="dark"] .tpl-editor h3,[data-theme="dark"] .tpl-editor .field{color:#f1f5f9}
 [data-theme="dark"] .tpl-card small,[data-theme="dark"] .marimba-panel small{color:#aebdcd}
 [data-theme="dark"] .tpl-card .chip,[data-theme="dark"] .chip{background:#183b25;border-color:#347346;color:#c8f7cf}
 [data-theme="dark"] .tpl-toggle{background:#183b25;border-color:#347346;color:#d9fbe0}

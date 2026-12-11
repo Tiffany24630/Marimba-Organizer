@@ -573,7 +573,7 @@ useEffect(()=>{saveRef.current=save;});
             if(n&&n.trim())try{await api.renameSong(s.id,n.trim());reloadSongs(id);}catch(e:any){notify({message:e.message||'No se pudo renombrar la canción.',kind:'error'});}
            }}><Icon name="edit"/></button>
            <button className="danger" title="Eliminar canción" onClick={async()=>{
-            if(!(await confirmar.show({title:'Eliminar la canción',message:`¿Eliminar la canción "${s.name}" y sus asignaciones?`,destructive:true})))return;
+            if(!(await confirmar.show({title:'Eliminar la canción',message:`¿Eliminar la canción "${s.name}" y sus asignaciones?\n\nEsta acción quitará la canción y sus asignaciones de este proyecto. No se puede deshacer.`,okLabel:'Eliminar canción',destructive:true})))return;
             try{await api.deleteSong(s.id);reloadSongs(id);}catch(e:any){notify({message:e.message||'No se pudo eliminar la canción.',kind:'error'});}
            }}><Icon name="close"/></button>
           </div>
