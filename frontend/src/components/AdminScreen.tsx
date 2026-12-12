@@ -38,7 +38,7 @@ export default function AdminScreen({onBack}:{onBack:()=>void}){
   try{
    await api.adminCreateUser(form);
    setForm({name:'',email:'',password:''});
-   setMsg({kind:'ok',text:'Usuario creado. Puede iniciar sesion con esa contrasena.'});
+   setMsg({kind:'ok',text:'Usuario creado. Puede iniciar sesión con esa contraseña.'});
    await load(q);
   }catch(err:any){
    let t=String(err.message||err);

@@ -37,15 +37,15 @@ export default function AuthScreen({onAuthenticated}:{onAuthenticated:()=>void})
     <label className="field">Correo
      <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoFocus autoComplete="username"/>
     </label>
-    <label className="field">Contrasena
+    <label className="field">Contraseña
      <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/>
     </label>
     {msg&&<p className="auth-err">{msg.text}</p>}
     <button className="primary" disabled={busy||!email.trim()||!password}>
-     {busy?'Entrando…':'Iniciar sesion'}
+     {busy?'Entrando…':'Iniciar sesión'}
     </button>
     <button type="button" className="link" onClick={()=>{setMode('forgot');setMsg(null);}}>
-     Olvide mi contrasena
+     Olvidé mi contraseña
     </button>
    </form>
   </main>
